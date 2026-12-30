@@ -19,7 +19,7 @@ Examples:
 
 Author(s):
 	Hilltop(Willtop) & omNomios,
-	Modified by: Ansible2 // Cipher
+	Modified by: Ansible2 // Cipher // comradecheese
 ---------------------------------------------------------------------------- */
 #define DRONE_CLASS "C_IDAP_UAV_06_antimine_F"
 #define DRONE_NUMBER 12
@@ -102,18 +102,27 @@ for "_i" from 1 to DRONE_NUMBER do {
 	};
 
 	// add hit event
-	_drone_temp addEventHandler ["HIT",{
+	_drone_temp addEventHandler ["HIT", {
 		params ["_unitKilled", "", "", "_instigator"];
 
 		if (isPlayer _instigator) then {
+
+			// ASX economy reward
+			[_unitKilled, _instigator, "DRONE_KILL"] call ASX_fnc_recordCombatReward;
+
+			// Original BLWK reward and hit marker
 			private _points = [_unitKilled] call BLWK_fnc_getPointsForKill;
-			[_points] remoteExecCall ["BLWK_fnc_addPoints",_instigator];
-			[_unitKilled,_points,true] remoteExecCall ["BLWK_fnc_createHitMarker",_instigator];
+
+			[_points] remoteExecCall ["BLWK_fnc_addPoints", _instigator];
+
+			[_unitKilled, _points, true] remoteExecCall ["BLWK_fnc_createHitMarker", _instigator];
 		};
 
 		private _explosion = "DemoCharge_Remote_Ammo_Scripted" createVehicle (getPosATLVisual _unitKilled);
-		_explosion setdamage 1;
-		deleteVehicle _unit;
+
+		_explosion setDamage 1;
+
+		deleteVehicle _unitKilled;
 	}];
 
 	[_drone_temp] remoteExec ["BLWK_fnc_addToMustKillArray",2];

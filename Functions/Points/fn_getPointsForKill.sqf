@@ -56,7 +56,7 @@ if (_type == "TrackedAPC" OR {_category == "Tank"} OR {_category == "WheeledAPC"
 };
 
 if (_type == "Helicopter") exitWith {
-	round (BLWK_pointsForKill * BLWK_pointsMulti_car)
+    round (BLWK_pointsForKill * BLWK_pointsMulti_heli)
 };
 
 // if nothing else, return default kill points

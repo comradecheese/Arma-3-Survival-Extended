@@ -32,5 +32,7 @@ class ASX
         class initEconomy {};
         class requestAccount {};
         class receiveBalances {};
+        class creditAccount {};
+        class recordCombatReward {};
     };
 };

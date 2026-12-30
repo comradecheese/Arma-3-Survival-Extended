@@ -34,6 +34,7 @@ Examples:
 
 Author(s):
     Ansible2
+Modified by: comradecheese
 ---------------------------------------------------------------------------- */
 scriptName "BLWK_fnc_startAircraftGunner";
 
@@ -70,6 +71,8 @@ _spawnPosition set [2,_loiterHeight];
 private _vehicleArray = [_spawnPosition,0,_vehicleClass,BLUFOR] call BIS_fnc_spawnVehicle;
 private _vehicle = _vehicleArray select 0;
 _vehicle allowDamage false;
+// Identify support aircraft for ASX reward calculations
+_vehicle setVariable ["ASX_supportAircraft", true, true];
 
 // clear out vehicle cargo
 clearBackpackCargoGlobal _vehicle;

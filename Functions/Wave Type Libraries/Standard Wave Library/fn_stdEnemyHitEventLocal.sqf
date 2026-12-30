@@ -26,11 +26,15 @@ Examples:
 
 Author(s):
 	Hilltop(Willtop) & omNomios,
-	Modified by: Ansible2 // Cipher
+	Modified by: Ansible2 // Cipher // comradecheese
 ---------------------------------------------------------------------------- */
 params ["_hitUnit", "_source", "_damage", "_instigator"];
 
-if (!(isNull _instigator) AND {isPlayer _instigator}) then {
-	// show a player hit points and add them to there score
-	[_hitUnit,_damage] remoteExecCall ["BLWK_fnc_handleHitEventPlayer",_instigator];
+if (!(isNull _instigator) && {isPlayer _instigator}) then {
+
+    // ASX economy reward
+    [_hitUnit, _instigator, "HIT", _damage] call ASX_fnc_recordCombatReward;
+
+    // Original BLWK reward and hit marker
+    [_hitUnit, _damage] remoteExecCall ["BLWK_fnc_handleHitEventPlayer", _instigator];
 };
