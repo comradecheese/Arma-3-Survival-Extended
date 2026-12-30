@@ -32,6 +32,12 @@ if (localNamespace getVariable ["ASX_economyInitialized", false]) exitWith {true
 localNamespace setVariable ["ASX_playerAccounts", createHashMap];
 
 // =============================================================
+// SUPPORT PURCHASE RECORDS
+// =============================================================
+
+localNamespace setVariable ["ASX_processedSupportPurchases", createHashMap];
+
+// =============================================================
 // COMMUNITY ACCOUNT
 // =============================================================
 

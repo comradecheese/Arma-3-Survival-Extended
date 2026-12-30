@@ -37,5 +37,6 @@ class ASX
         class recordBuildPurchase {};
         class requestBuildSale {};
         class receiveBuildSale {};
+        class recordSupportPurchase {};
     };
 };
