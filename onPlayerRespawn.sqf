@@ -37,11 +37,20 @@ if (missionNamespace getVariable ["BLWK_isAircraftGunner",false]) then {
 
 
 
-// make players briefly invincible
-[_player] spawn {
-    param ["_player"];
+// =============================================================
+// RESPAWN INVINCIBILITY
+// =============================================================
 
-    private _idOfRespawnInvincibility = [_player,false] call BLWK_fnc_allowDamage;
+[_player] spawn {
+    params ["_player"];
+
+    if (isNull _player) exitWith {};
+
+    private _idOfRespawnInvincibility = [_player, false] call BLWK_fnc_allowDamage;
+
     sleep 15;
-    [_player,true,_idOfRespawnInvincibility] call BLWK_fnc_allowDamage;
+
+    if (isNull _player) exitWith {};
+
+    [_player, true, _idOfRespawnInvincibility] call BLWK_fnc_allowDamage;
 };
