@@ -6,6 +6,9 @@ waitUntil {
 
 call BLWK_fnc_prepareGlobals;
 
+// Initialise Arma 3 Survival Extended
+call ASX_fnc_initServer;
+
 [BLUFOR,BLWK_numRespawnTickets] call BIS_fnc_respawnTickets;
 
 ["<t size = '.5'>Preparing Play Area.<br/>Please wait...</t>", 0, 0, 10, 0] remoteExec ["BIS_fnc_dynamicText", 0];

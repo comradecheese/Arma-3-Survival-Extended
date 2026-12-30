@@ -46,8 +46,9 @@ class Header
 
 class CfgFunctions
 {
-	#include "Headers\descriptionEXT\functions.hpp"
-	#include "KISKA Systems\KISKA Functions.hpp"
+    #include "Headers\descriptionEXT\functions.hpp"
+    #include "KISKA Systems\KISKA Functions.hpp"
+    #include "Extended\Headers\CfgFunctions.hpp"
 };
 
 class CfgSounds

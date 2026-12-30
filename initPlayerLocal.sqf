@@ -35,6 +35,15 @@ private _player = player;
 //setup Kill Points
 missionNamespace setVariable ["BLWK_playerKillPoints",BLWK_startingKillPoints];
 
+// Wait for extended server initialisation
+waitUntil {
+    sleep 0.1;
+    missionNamespace getVariable ["ASX_serverInitialized", false]
+};
+
+// Initialise Arma 3 Survival Extended
+call ASX_fnc_initClient;
+
 
 // adds starter items if selected (map, NVGs, pistol, etc.)
 waitUntil {

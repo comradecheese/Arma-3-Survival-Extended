@@ -1,0 +1,38 @@
+/* ----------------------------------------------------------------------------
+Function: ASX_fnc_initServer
+
+Description:
+    Initialises server-side Arma 3 Survival Extended systems.
+
+Parameters:
+    NONE
+
+Returns:
+    BOOL
+---------------------------------------------------------------------------- */
+
+scriptName "ASX_fnc_initServer";
+
+if (!isServer) exitWith {false};
+
+if (localNamespace getVariable ["ASX_serverInitialized", false]) exitWith {true};
+
+diag_log "[ASX][SERVER] Initialising extended systems...";
+
+// =============================================================
+// INITIALISE SYSTEMS
+// =============================================================
+
+// Future server-side systems will be initialised here.
+
+// =============================================================
+// INITIALISATION COMPLETE
+// =============================================================
+
+localNamespace setVariable ["ASX_serverInitialized", true];
+
+missionNamespace setVariable ["ASX_serverInitialized", true, true];
+
+diag_log "[ASX][SERVER] Extended systems initialised successfully.";
+
+true
