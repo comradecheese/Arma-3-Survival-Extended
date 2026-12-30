@@ -38,12 +38,20 @@ localNamespace setVariable ["ASX_playerAccounts", createHashMap];
 localNamespace setVariable ["ASX_processedSupportPurchases", createHashMap];
 
 // =============================================================
+// COMMUNITY TRANSFER RECORDS
+// =============================================================
+
+localNamespace setVariable ["ASX_communityTransferReceipts", createHashMap];
+
+// =============================================================
 // COMMUNITY ACCOUNT
 // =============================================================
 
 private _startingCommunityPoints = missionNamespace getVariable ["BLWK_startingCommunityKillPoints", 0];
 
 localNamespace setVariable ["ASX_communityPoints", _startingCommunityPoints];
+
+missionNamespace setVariable ["BLWK_communityKillPoints", _startingCommunityPoints, true];
 
 // =============================================================
 // INITIALISATION COMPLETE

@@ -22,6 +22,7 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+	Modified by: comradecheese
 ---------------------------------------------------------------------------- */
 disableSerialization;
 
@@ -31,15 +32,8 @@ private _display = ctrlParent _control;
 private _sliderControl = _display displayCtrl BLWK_SHOP_POINTS_WITHDRAW_SLIDER_IDC;
 
 private _withdrawAmount = sliderPosition _sliderControl;
+_withdrawAmount = floor _withdrawAmount;
+
 if (_withdrawAmount <= 0) exitWith {};
 
-private _currentCommunityPoints = missionNamespace getVariable ["BLWK_communityKillPoints",0];
-
-if (_withdrawAmount > _currentPlayerPoints) exitWith {
-	["This withdraw amount is more than what is in the pool"] call KISKA_fnc_errorNotification;
-};
-
-private _currentPlayerPoints = missionNamespace getVariable ["BLWK_playerKillPoints",0];
-
-missionNamespace setVariable ["BLWK_playerKillPoints",_currentPlayerPoints + _withdrawAmount];
-missionNamespace setVariable ["BLWK_communityKillPoints",_currentCommunityPoints - _withdrawAmount,true];
+["WITHDRAW", _withdrawAmount] call ASX_fnc_submitCommunityTransfer;

@@ -61,6 +61,28 @@ class CfgRemoteExec
             allowedTargets = 2;
             jip = 0;
         };
+
+        // =============================================================
+        // ASX COMMUNITY TRANSFERS
+        // =============================================================
+
+        class ASX_fnc_requestCommunityTransfer
+        {
+            allowedTargets = 2;
+            jip = 0;
+        };
+
+        class ASX_fnc_receiveCommunityTransfer
+        {
+            allowedTargets = 0;
+            jip = 0;
+        };
+
+        class ASX_fnc_receiveCommunityBalance
+        {
+            allowedTargets = 0;
+            jip = 0;
+        };
     };
 
     class Commands

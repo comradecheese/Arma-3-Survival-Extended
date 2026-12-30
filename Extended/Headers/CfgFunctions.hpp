@@ -38,5 +38,11 @@ class ASX
         class requestBuildSale {};
         class receiveBuildSale {};
         class recordSupportPurchase {};
+
+        // Community transfers
+        class submitCommunityTransfer {};
+        class requestCommunityTransfer {};
+        class receiveCommunityTransfer {};
+        class receiveCommunityBalance {};
     };
 };
