@@ -44,6 +44,18 @@ localNamespace setVariable ["ASX_processedSupportPurchases", createHashMap];
 localNamespace setVariable ["ASX_communityTransferReceipts", createHashMap];
 
 // =============================================================
+// COMMUNITY ITEM POOL
+// =============================================================
+
+localNamespace setVariable ["ASX_poolEntries", createHashMap];
+
+localNamespace setVariable ["ASX_nextPoolID", 0];
+
+localNamespace setVariable ["ASX_poolActionReceipts", createHashMap];
+
+missionNamespace setVariable ["ASX_poolSnapshot", [], true];
+
+// =============================================================
 // COMMUNITY ACCOUNT
 // =============================================================
 

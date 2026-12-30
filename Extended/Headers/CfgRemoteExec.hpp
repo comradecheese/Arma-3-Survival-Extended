@@ -83,6 +83,22 @@ class CfgRemoteExec
             allowedTargets = 0;
             jip = 0;
         };
+
+        // =============================================================
+        // ASX COMMUNITY ITEM POOLS
+        // =============================================================
+
+        class ASX_fnc_requestPoolAction
+        {
+            allowedTargets = 2;
+            jip = 0;
+        };
+
+        class ASX_fnc_receivePoolAction
+        {
+            allowedTargets = 0;
+            jip = 0;
+        };
     };
 
     class Commands

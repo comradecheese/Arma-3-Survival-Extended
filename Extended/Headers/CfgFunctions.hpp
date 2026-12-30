@@ -44,5 +44,11 @@ class ASX
         class requestCommunityTransfer {};
         class receiveCommunityTransfer {};
         class receiveCommunityBalance {};
+        
+        // Community item pools
+        class getPoolCatalogueEntry {};
+        class requestPoolAction {};
+        class submitPoolAction {};
+        class receivePoolAction {};
     };
 };
