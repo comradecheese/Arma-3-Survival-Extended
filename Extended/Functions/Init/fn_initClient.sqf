@@ -17,7 +17,7 @@ if (!hasInterface) exitWith {false};
 
 if (localNamespace getVariable ["ASX_clientInitialized", false]) exitWith {true};
 
-diag_log "[ASX][CLIENT] Initialising extended systems...";
+["Initialising extended client systems...", "INFO", "INIT"] call ASX_fnc_log;
 
 // =============================================================
 // INITIALISE SYSTEMS
@@ -31,6 +31,6 @@ diag_log "[ASX][CLIENT] Initialising extended systems...";
 
 localNamespace setVariable ["ASX_clientInitialized", true];
 
-diag_log "[ASX][CLIENT] Extended systems initialised successfully.";
+["Extended client systems initialised successfully.", "INFO", "INIT"] call ASX_fnc_log;
 
 true

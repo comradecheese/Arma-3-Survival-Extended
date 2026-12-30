@@ -17,4 +17,11 @@ class ASX
         class netPing {};
         class netPong {};
     };
+
+    class Utilities
+    {
+        file = "Extended\Functions\Utilities";
+
+        class log {};
+    };
 };

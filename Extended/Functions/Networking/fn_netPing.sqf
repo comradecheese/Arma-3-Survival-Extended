@@ -32,7 +32,7 @@ if (_sender <= 0) exitWith {false};
 // PROCESS REQUEST
 // =============================================================
 
-diag_log format ["[ASX][NETWORK][SERVER] Ping received from owner %1.", _sender];
+[format ["Server received ping from owner %1.", _sender], "DEBUG", "NETWORK"] call ASX_fnc_log;
 
 // =============================================================
 // SEND RESPONSE

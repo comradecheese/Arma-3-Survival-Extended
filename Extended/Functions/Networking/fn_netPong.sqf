@@ -29,7 +29,7 @@ if (remoteExecutedOwner != 2) exitWith {false};
 // PROCESS RESPONSE
 // =============================================================
 
-diag_log "[ASX][NETWORK][CLIENT] Pong received from server.";
+["Pong received from server.", "DEBUG", "NETWORK"] call ASX_fnc_log;
 
 hint "ASX network test successful.";
 

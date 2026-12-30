@@ -52,6 +52,7 @@ class CfgFunctions
 };
 
 #include "Extended\Headers\CfgRemoteExec.hpp"
+#include "Extended\Headers\Settings.hpp"
 
 class CfgSounds
 {

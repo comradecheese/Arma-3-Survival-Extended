@@ -17,7 +17,7 @@ if (!isServer) exitWith {false};
 
 if (localNamespace getVariable ["ASX_serverInitialized", false]) exitWith {true};
 
-diag_log "[ASX][SERVER] Initialising extended systems...";
+["Initialising extended server systems...", "INFO", "INIT"] call ASX_fnc_log;
 
 // =============================================================
 // INITIALISE SYSTEMS
@@ -33,6 +33,6 @@ localNamespace setVariable ["ASX_serverInitialized", true];
 
 missionNamespace setVariable ["ASX_serverInitialized", true, true];
 
-diag_log "[ASX][SERVER] Extended systems initialised successfully.";
+["Extended server systems initialised successfully.", "INFO", "INIT"] call ASX_fnc_log;
 
 true
