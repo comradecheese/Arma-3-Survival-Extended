@@ -9,4 +9,12 @@ class ASX
         class initServer {};
         class initClient {};
     };
+
+    class Networking
+    {
+        file = "Extended\Functions\Networking";
+
+        class netPing {};
+        class netPong {};
+    };
 };
