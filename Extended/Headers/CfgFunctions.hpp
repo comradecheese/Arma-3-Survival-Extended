@@ -24,4 +24,13 @@ class ASX
 
         class log {};
     };
+
+    class Economy
+    {
+        file = "Extended\Functions\Economy";
+
+        class initEconomy {};
+        class requestAccount {};
+        class receiveBalances {};
+    };
 };

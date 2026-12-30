@@ -23,7 +23,11 @@ if (localNamespace getVariable ["ASX_serverInitialized", false]) exitWith {true}
 // INITIALISE SYSTEMS
 // =============================================================
 
-// Future server-side systems will be initialised here.
+if !(call ASX_fnc_initEconomy) exitWith {
+    ["Failed to initialise economy manager.", "ERROR", "INIT"] call ASX_fnc_log;
+
+    false
+};
 
 // =============================================================
 // INITIALISATION COMPLETE

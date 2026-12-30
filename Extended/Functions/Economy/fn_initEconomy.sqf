@@ -1,0 +1,50 @@
+/* ----------------------------------------------------------------------------
+Function: ASX_fnc_initEconomy
+
+Description:
+    Initialises the server-side economy manager.
+
+Parameters:
+    NONE
+
+Returns:
+    BOOL
+---------------------------------------------------------------------------- */
+
+scriptName "ASX_fnc_initEconomy";
+
+// =============================================================
+// VALIDATION
+// =============================================================
+
+if (!isServer) exitWith {false};
+
+if (isRemoteExecuted) exitWith {false};
+
+if (localNamespace getVariable ["ASX_economyInitialized", false]) exitWith {true};
+
+["Initialising economy manager...", "INFO", "ECONOMY"] call ASX_fnc_log;
+
+// =============================================================
+// PERSONAL ACCOUNTS
+// =============================================================
+
+localNamespace setVariable ["ASX_playerAccounts", createHashMap];
+
+// =============================================================
+// COMMUNITY ACCOUNT
+// =============================================================
+
+private _startingCommunityPoints = missionNamespace getVariable ["BLWK_startingCommunityKillPoints", 0];
+
+localNamespace setVariable ["ASX_communityPoints", _startingCommunityPoints];
+
+// =============================================================
+// INITIALISATION COMPLETE
+// =============================================================
+
+localNamespace setVariable ["ASX_economyInitialized", true];
+
+[format ["Economy manager initialised. Community balance: %1 points.", _startingCommunityPoints], "INFO", "ECONOMY"] call ASX_fnc_log;
+
+true

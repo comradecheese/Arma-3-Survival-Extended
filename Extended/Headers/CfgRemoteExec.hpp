@@ -21,6 +21,22 @@ class CfgRemoteExec
             allowedTargets = 0;
             jip = 0;
         };
+
+		// =============================================================
+		// ASX ECONOMY
+		// =============================================================
+
+		class ASX_fnc_requestAccount
+		{
+			allowedTargets = 2;
+			jip = 0;
+		};
+
+		class ASX_fnc_receiveBalances
+		{
+			allowedTargets = 0;
+			jip = 0;
+		};
     };
 
     class Commands
