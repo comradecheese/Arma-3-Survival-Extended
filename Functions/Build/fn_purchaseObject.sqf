@@ -25,52 +25,116 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+Modified by: comradecheese
 ---------------------------------------------------------------------------- */
 if (!hasInterface OR {!canSuspend}) exitWith {};
 
 params [
-	"_className",
-	["_free",false]
+    "_className",
+    ["_free", false]
 ];
 
-private _propertiesArray = BLWK_buildableObjectsHash get (toLowerANSI _className);
+// =============================================================
+// VALIDATE CONSTRUCTION CLASS
+// =============================================================
 
-// prefix event
+private _propertiesArray = BLWK_buildableObjectsHash getOrDefault [toLowerANSI _className, []];
+
+if (_propertiesArray isEqualTo []) exitWith {
+    ["Invalid construction item."] call KISKA_fnc_errorNotification;
+};
+
+private _price = _propertiesArray select PRICE;
+
+// =============================================================
+// PREFIX EVENT
+// =============================================================
+
 private _doExit = false;
 private _refund = true;
-private _prefixFunction = [_className,true] call BLWK_fnc_getBuildEvent_onPurchasedPrefix;
+
+private _prefixFunction = [_className, true] call BLWK_fnc_getBuildEvent_onPurchasedPrefix;
+
 if !(_prefixFunction isEqualTo {}) then {
-	[_className,_propertiesArray] call _prefixFunction;
+    [_className, _propertiesArray] call _prefixFunction;
 };
 
-// if the prefix function want's the object to not be purchased for example
-if (_doExit) exitWith {
-	if (_refund) then {
-		[_propertiesArray select PRICE] call BLWK_fnc_addPoints;
-	};
+// Cancel without refunding an unpaid purchase
+if (_doExit) exitWith {};
+
+// =============================================================
+// VALIDATE AND DEDUCT POINTS
+// =============================================================
+
+private _paymentSuccessful = _free;
+
+if (!_free) then {
+    isNil {
+        private _currentPoints = missionNamespace getVariable ["BLWK_playerKillPoints", 0];
+
+        if (_price >= 0 && {_currentPoints >= _price}) then {
+            if (_price isEqualTo 0) then {
+                _paymentSuccessful = true;
+            } else {
+                _paymentSuccessful = [_price] call BLWK_fnc_subtractPoints;
+            };
+        };
+    };
 };
 
+if (!_paymentSuccessful) exitWith {
+    ["You do not have enough points for this item."] call KISKA_fnc_errorNotification;
+};
 
-private "_purchasedObject";
+// =============================================================
+// CREATE PURCHASED OBJECT
+// =============================================================
+
+private _purchasedObject = objNull;
+
 if (_propertiesArray select HAS_AI) then {
-	_purchasedObject = ([[0,0,300], 0, _className, BLUFOR] call BIS_fnc_spawnVehicle) select 0;
+    private _vehicleArray = [[0, 0, 300], 0, _className, BLUFOR] call BIS_fnc_spawnVehicle;
+
+    _purchasedObject = _vehicleArray param [0, objNull];
 } else {
-	_purchasedObject = _className createVehicle [0,0,0];
+    _purchasedObject = _className createVehicle [0, 0, 0];
 };
 
+// =============================================================
+// HANDLE FAILED PURCHASE
+// =============================================================
+
+if (isNull _purchasedObject) exitWith {
+
+    if (!_free && {_price > 0}) then {
+        [_price] call BLWK_fnc_addPoints;
+    };
+
+    ["Failed to create purchased construction item."] call KISKA_fnc_errorNotification;
+
+    [format ["Failed to create construction object: %1.", _className], "ERROR", "ECONOMY"] call ASX_fnc_log;
+};
+
+// =============================================================
+// OBJECT PROPERTIES
+// =============================================================
 
 if (_propertiesArray select INDESTRUCTABLE) then {
-	_purchasedObject allowDamage false;
-	[_purchasedObject] call BLWK_fnc_addAllowDamageEH;
+    _purchasedObject allowDamage false;
 
-	if (BLWK_ACELoaded) then {
-		_purchasedObject setVariable ["ace_cookoff_enable", false];
-	};
+    [_purchasedObject] call BLWK_fnc_addAllowDamageEH;
+
+    if (BLWK_ACELoaded) then {
+        _purchasedObject setVariable ["ace_cookoff_enable", false];
+    };
 };
 
+// =============================================================
+// RECORD ASX EXPENDITURE
+// =============================================================
 
-if !(_free) then {
-	[_propertiesArray select PRICE] call BLWK_fnc_subtractPoints;
+if (!_free && {_price > 0}) then {
+    [player, _purchasedObject] remoteExecCall ["ASX_fnc_recordBuildPurchase", 2];
 };
 
 // close the shop dialog

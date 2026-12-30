@@ -34,5 +34,6 @@ class ASX
         class receiveBalances {};
         class creditAccount {};
         class recordCombatReward {};
+        class recordBuildPurchase {};
     };
 };

@@ -37,6 +37,12 @@ class CfgRemoteExec
 			allowedTargets = 0;
 			jip = 0;
 		};
+
+        class ASX_fnc_recordBuildPurchase
+        {
+            allowedTargets = 2;
+            jip = 0;
+        };
     };
 
     class Commands
