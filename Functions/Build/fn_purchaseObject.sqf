@@ -25,14 +25,44 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
-Modified by: comradecheese
+    Modified by: comradecheese
 ---------------------------------------------------------------------------- */
 if (!hasInterface OR {!canSuspend}) exitWith {};
 
 params [
     "_className",
-    ["_free", false]
+    ["_free", false],
+    ["_poolDelivery", [], [[]]]
 ];
+
+// =============================================================
+// POOL DELIVERY CALLBACK
+// =============================================================
+
+private _reportPoolResult = {
+
+    params [
+        ["_delivered", false, [true]],
+        ["_object", objNull, [objNull]]
+    ];
+
+    if (count _poolDelivery isEqualTo 2) then {
+
+        [
+            _poolDelivery select 0,
+            _poolDelivery select 1,
+            _delivered,
+            _object
+        ] call ASX_fnc_finishPoolWithdrawal;
+    };
+};
+
+if (count _poolDelivery isEqualTo 2 && {!isNil "BLWK_heldObject"}) exitWith {
+
+    ["You cannot carry two objects at once."] call KISKA_fnc_errorNotification;
+
+    [false] call _reportPoolResult;
+};
 
 // =============================================================
 // VALIDATE CONSTRUCTION CLASS
@@ -41,7 +71,10 @@ params [
 private _propertiesArray = BLWK_buildableObjectsHash getOrDefault [toLowerANSI _className, []];
 
 if (_propertiesArray isEqualTo []) exitWith {
+
     ["Invalid construction item."] call KISKA_fnc_errorNotification;
+
+    [false] call _reportPoolResult;
 };
 
 private _price = _propertiesArray select PRICE;
@@ -60,7 +93,9 @@ if !(_prefixFunction isEqualTo {}) then {
 };
 
 // Cancel without refunding an unpaid purchase
-if (_doExit) exitWith {};
+if (_doExit) exitWith {
+    [false] call _reportPoolResult;
+};
 
 // =============================================================
 // VALIDATE AND DEDUCT POINTS
@@ -83,7 +118,10 @@ if (!_free) then {
 };
 
 if (!_paymentSuccessful) exitWith {
+
     ["You do not have enough points for this item."] call KISKA_fnc_errorNotification;
+
+    [false] call _reportPoolResult;
 };
 
 // =============================================================
@@ -113,6 +151,8 @@ if (isNull _purchasedObject) exitWith {
     ["Failed to create purchased construction item."] call KISKA_fnc_errorNotification;
 
     [format ["Failed to create construction object: %1.", _className], "ERROR", "ECONOMY"] call ASX_fnc_log;
+
+    [false] call _reportPoolResult;
 };
 
 // =============================================================
@@ -130,10 +170,17 @@ if (_propertiesArray select INDESTRUCTABLE) then {
 };
 
 // =============================================================
-// REGISTER CONSTRUCTION PURCHASE
+// REGISTER CONSTRUCTION PURCHASE OR POOL DELIVERY
 // =============================================================
 
-[player, _purchasedObject, _free] remoteExecCall ["ASX_fnc_recordBuildPurchase", 2];
+if (_poolDelivery isEqualTo []) then {
+
+    [player, _purchasedObject, _free] remoteExecCall ["ASX_fnc_recordBuildPurchase", 2];
+
+} else {
+
+    [true, _purchasedObject] call _reportPoolResult;
+};
 
 // close the shop dialog
 closeDialog 0;

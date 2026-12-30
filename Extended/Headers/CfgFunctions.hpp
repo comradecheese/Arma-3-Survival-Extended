@@ -50,5 +50,10 @@ class ASX
         class requestPoolAction {};
         class submitPoolAction {};
         class receivePoolAction {};
+
+        // Community item pool withdrawals
+        class finishPoolWithdrawal {};
+        class completePoolWithdrawal {};
+        class receivePoolWithdrawalResult {};
     };
 };

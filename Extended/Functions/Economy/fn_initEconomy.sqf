@@ -55,6 +55,10 @@ localNamespace setVariable ["ASX_poolActionReceipts", createHashMap];
 
 missionNamespace setVariable ["ASX_poolSnapshot", [], true];
 
+localNamespace setVariable ["ASX_poolReservations", createHashMap];
+
+localNamespace setVariable ["ASX_poolWithdrawalResults", createHashMap];
+
 // =============================================================
 // COMMUNITY ACCOUNT
 // =============================================================

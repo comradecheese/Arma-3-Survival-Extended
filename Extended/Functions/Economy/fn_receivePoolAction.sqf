@@ -29,7 +29,8 @@ params [
     ["_quote", -1, [123]],
     ["_requestID", "", [""]],
     ["_success", false, [true]],
-    ["_message", "", [""]]
+    ["_message", "", [""]],
+    ["_deliveryClass", "", [""]]
 ];
 
 private _pending = localNamespace getVariable ["ASX_pendingPoolAction", []];
@@ -41,6 +42,77 @@ if !(_pending isEqualTo [_action, _itemType, _target, _quote, _requestID]) exitW
 // =============================================================
 
 localNamespace setVariable ["ASX_pendingPoolAction", []];
+
+// =============================================================
+// PROCESS APPROVED WITHDRAWAL
+// =============================================================
+
+if (_action isEqualTo "WITHDRAW" && {_success}) exitWith {
+
+    localNamespace setVariable [
+        "ASX_pendingPoolDelivery",
+        [_target, _requestID, "DELIVERING"]
+    ];
+
+    if (isNull player || {!alive player} || {_deliveryClass isEqualTo ""}) exitWith {
+
+        [_target, _requestID, false] call ASX_fnc_finishPoolWithdrawal;
+
+        false
+    };
+
+    switch (_itemType) do {
+
+        // =============================================================
+        // DELIVER CONSTRUCTION OBJECT
+        // =============================================================
+
+        case "BUILD": {
+
+            if !(isNil "BLWK_heldObject") exitWith {
+
+                ["You cannot carry two objects at once."] call KISKA_fnc_errorNotification;
+
+                [_target, _requestID, false] call ASX_fnc_finishPoolWithdrawal;
+            };
+
+            [
+                _deliveryClass,
+                true,
+                [_target, _requestID]
+            ] spawn BLWK_fnc_purchaseObject;
+        };
+
+        // =============================================================
+        // DELIVER SUPPORT
+        // =============================================================
+
+        case "SUPPORT": {
+
+            private _supports = missionNamespace getVariable ["BLWK_supports_array", []];
+
+            private _index = _supports findIf {
+                (_x select 1) isEqualTo _deliveryClass
+            };
+
+            if (_index < 0) exitWith {
+
+                [_target, _requestID, false] call ASX_fnc_finishPoolWithdrawal;
+            };
+
+            private _delivered = [_index, true] call BLWK_fnc_purchaseSupport;
+
+            if (isNil "_delivered") exitWith {
+
+                ["Support delivery returned an unknown result.", "ERROR", "ECONOMY"] call ASX_fnc_log;
+            };
+
+            [_target, _requestID, _delivered] call ASX_fnc_finishPoolWithdrawal;
+        };
+    };
+
+    true
+};
 
 // =============================================================
 // PROCESS RESULT

@@ -43,7 +43,7 @@ if (isNull _unit || {!isPlayer _unit}) exitWith {false};
 
 if !(_unit isKindOf "CAManBase") exitWith {false};
 
-if !(_action in ["BUY", "SELL"]) exitWith {false};
+if !(_action in ["BUY", "SELL", "WITHDRAW"]) exitWith {false};
 
 if !(_itemType in ["BUILD", "SUPPORT"]) exitWith {false};
 
@@ -75,6 +75,8 @@ private _transactionKey = format ["%1:%2", _uid, _requestID];
 
 private _receipt = _receipts getOrDefault [_transactionKey, []];
 
+private _reservations = localNamespace getVariable "ASX_poolReservations";
+
 // =============================================================
 // PROCESS NEW TRANSACTION
 // =============================================================
@@ -83,6 +85,7 @@ if (_receipt isEqualTo []) then {
 
     private _success = false;
     private _message = "Community pool transaction rejected.";
+    private _deliveryClass = "";
 
     if (_uid in _accounts) then {
 
@@ -176,6 +179,47 @@ if (_receipt isEqualTo []) then {
 
                 _message = format ["Sold %1 from the community pool (%2 points).", _displayName, _price];
             };
+
+            // =============================================================
+            // WITHDRAW ITEM FROM POOL
+            // =============================================================
+
+            case "WITHDRAW": {
+
+                private _entry = _entries getOrDefault [_target, []];
+
+                if (_entry isEqualTo []) exitWith {
+                    _message = "This item is no longer available.";
+                };
+
+                _entry params [
+                    "_entryID",
+                    "_storedType",
+                    "_className",
+                    "_displayName",
+                    "_price"
+                ];
+
+                if (_storedType != _itemType) exitWith {
+                    _message = "Community item type mismatch.";
+                };
+
+                if (_price != _quote) exitWith {
+                    _message = "Community item price mismatch.";
+                };
+
+                // Reserve item and remove it from the available pool
+                _entries deleteAt _entryID;
+
+                _reservations set [_transactionKey, _entry];
+
+                _deliveryClass = _className;
+
+                _success = true;
+
+                _message = format ["Reserved %1 for withdrawal.", _displayName];
+            };
+            
         };
     } else {
 
@@ -193,7 +237,8 @@ if (_receipt isEqualTo []) then {
         _quote,
         _requestID,
         _success,
-        _message
+        _message,
+        _deliveryClass
     ];
 
     _receipts set [_transactionKey, _receipt];

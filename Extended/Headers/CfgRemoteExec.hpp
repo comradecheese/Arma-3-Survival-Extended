@@ -99,6 +99,18 @@ class CfgRemoteExec
             allowedTargets = 0;
             jip = 0;
         };
+
+        class ASX_fnc_completePoolWithdrawal
+        {
+            allowedTargets = 2;
+            jip = 0;
+        };
+
+        class ASX_fnc_receivePoolWithdrawalResult
+        {
+            allowedTargets = 0;
+            jip = 0;
+        };
     };
 
     class Commands

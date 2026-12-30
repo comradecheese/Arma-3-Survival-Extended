@@ -32,9 +32,33 @@ params [
 _action = toUpper _action;
 _itemType = toUpper _itemType;
 
-if !(_action in ["BUY", "SELL"]) exitWith {false};
+if !(_action in ["BUY", "SELL", "WITHDRAW"]) exitWith {false};
 
 if !(_itemType in ["BUILD", "SUPPORT"]) exitWith {false};
+
+// =============================================================
+// CHECK PENDING DELIVERY
+// =============================================================
+
+private _deliveryState = localNamespace getVariable ["ASX_pendingPoolDelivery", []];
+
+if !(_deliveryState isEqualTo []) exitWith {
+
+    if ((_deliveryState select 2) isEqualTo "FINALIZING") then {
+
+        [
+            player,
+            _deliveryState select 0,
+            _deliveryState select 1,
+            _deliveryState select 3,
+            _deliveryState select 4
+        ] remoteExecCall ["ASX_fnc_completePoolWithdrawal", 2];
+    };
+
+    ["Previous pool delivery awaiting completion."] call KISKA_fnc_notification;
+
+    false
+};
 
 // =============================================================
 // CHECK PENDING TRANSACTION
@@ -68,7 +92,8 @@ switch (_action) do {
         };
     };
 
-    case "SELL": {
+    case "SELL";
+    case "WITHDRAW": {
 
         private _snapshot = missionNamespace getVariable ["ASX_poolSnapshot", []];
 
