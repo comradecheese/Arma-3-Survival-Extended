@@ -31,7 +31,8 @@ if !(localNamespace getVariable ["ASX_economyInitialized", false]) exitWith {fal
 
 params [
     ["_unit", objNull, [objNull]],
-    ["_object", objNull, [objNull]]
+    ["_object", objNull, [objNull]],
+    ["_free", false, [true]]
 ];
 
 if (isNull _unit || {isNull _object}) exitWith {false};
@@ -72,7 +73,7 @@ if !(_price isEqualType 0) exitWith {false};
 
 if (!finite _price) exitWith {false};
 
-if (_price <= 0) exitWith {false};
+if (_price < 0) exitWith {false};
 
 // =============================================================
 // PREVENT DUPLICATE PROCESSING
@@ -108,6 +109,8 @@ private _previousBalance = _account get "balance";
 
 _object setVariable ["ASX_buildPurchaseProcessed", true];
 
+if (_free || {_price isEqualTo 0}) exitWith {true};
+
 if (_previousBalance < _price) exitWith {
     [format ["ASX construction expenditure not recorded for %1. Required: %2 | Balance: %3.", name _unit, _price, _previousBalance], "WARN", "ECONOMY"] call ASX_fnc_log;
 
@@ -123,6 +126,8 @@ private _newBalance = _previousBalance - _price;
 _account set ["balance", _newBalance];
 
 _account set ["totalSpent", (_account get "totalSpent") + _price];
+
+_object setVariable ["ASX_buildPurchaseDebited", true];
 
 // =============================================================
 // SYNCHRONISE BALANCE

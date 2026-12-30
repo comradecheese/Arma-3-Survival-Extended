@@ -20,8 +20,33 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+Modified by: comradecheese
 ---------------------------------------------------------------------------- */
-params ["_object"];
+params [
+    ["_object", objNull, [objNull]]
+];
+
+// =============================================================
+// VALIDATION
+// =============================================================
+
+if (!hasInterface || {isNull _object}) exitWith {false};
+
+if (_object isEqualTo (missionNamespace getVariable ["BLWK_mainCrate", objNull])) exitWith {false};
+
+if (_object isEqualTo (missionNamespace getVariable ["BLWK_randomWeaponBox", objNull])) exitWith {false};
+
+// =============================================================
+// ASX CONSTRUCTION SALE
+// =============================================================
+
+private _onSoldCode = getText (missionConfigFile >> "BLWK_buildableItems" >> typeOf _object >> "onSold");
+
+if (_onSoldCode isEqualTo "") exitWith {
+    [player, _object] remoteExecCall ["ASX_fnc_requestBuildSale", 2];
+
+    true
+};
 
 private _canSell = [_object] call BLWK_fnc_buildEvent_onSold;
 if !(_canSell) exitWith {};

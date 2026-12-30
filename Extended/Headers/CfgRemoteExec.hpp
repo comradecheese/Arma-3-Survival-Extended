@@ -43,6 +43,18 @@ class CfgRemoteExec
             allowedTargets = 2;
             jip = 0;
         };
+
+        class ASX_fnc_requestBuildSale
+        {
+            allowedTargets = 2;
+            jip = 0;
+        };
+
+        class ASX_fnc_receiveBuildSale
+        {
+            allowedTargets = 0;
+            jip = 0;
+        };
     };
 
     class Commands

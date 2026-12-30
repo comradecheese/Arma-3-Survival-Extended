@@ -130,12 +130,10 @@ if (_propertiesArray select INDESTRUCTABLE) then {
 };
 
 // =============================================================
-// RECORD ASX EXPENDITURE
+// REGISTER CONSTRUCTION PURCHASE
 // =============================================================
 
-if (!_free && {_price > 0}) then {
-    [player, _purchasedObject] remoteExecCall ["ASX_fnc_recordBuildPurchase", 2];
-};
+[player, _purchasedObject, _free] remoteExecCall ["ASX_fnc_recordBuildPurchase", 2];
 
 // close the shop dialog
 closeDialog 0;
