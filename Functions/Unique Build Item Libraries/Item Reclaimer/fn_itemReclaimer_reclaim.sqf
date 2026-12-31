@@ -19,79 +19,21 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+	Modified by: comradecheese
 ---------------------------------------------------------------------------- */
-#define ADD_TO(COUNT_VAR,NUM) COUNT_VAR = COUNT_VAR + NUM;
-
 scriptName "BLWK_fnc_itemReclaimer_reclaim";
 
-params ["_reclaimerObject"];
+if (!hasInterface) exitWith {false};
 
-if (isNull _reclaimerObject) exitWith {
-	["_reclaimerObject was null, exiting...",true] call KISKA_fnc_log;
-	nil
-};
+params [
+    ["_reclaimerObject", objNull, [objNull]]
+];
 
-private _weaponCount = 0;
-private _itemCount = 0;
-private _backpackCount = 0;
-private _magazineCount = 0;
+if (isNull _reclaimerObject) exitWith {false};
 
-private _fn_countWeaponItems = {
-	params ["_container"];
-	private "_attachment";
-	(weaponsItemsCargo _container) apply {
-		ADD_TO(_weaponCount)
+[player, _reclaimerObject] remoteExecCall [
+    "ASX_fnc_requestItemReclaim",
+    2
+];
 
-		for "_i" from 1 to 6 do {
-			_attachment = _x select _i;
-			switch _i do {
-				case 1; // muzzle attachment
-				case 2; // rail attachment
-				case 3:{ // optic
-					if (_attachment != "") then {
-						ADD_TO(_itemCount,1)
-					};
-				};
-				case 4; // magazine
-				case 5:{ // secondary muzzle magazine
-					if !(_attachment isEqualTo []) then {
-						ADD_TO(_magazineCount,1)
-					};
-				};
-				case 6:{ // bipod
-					if (_attachment != "") then {
-						ADD_TO(_itemCount,1)
-					};
-				};
-			};
-		};
-	};
-};
-
-
-private _reclaimerBox = _reclaimerObject getVariable "BLWK_reclaimBox";
-// get items in containers within the box
-(everyContainer _reclaimerBox) apply {
-	[_x select 1] call _fn_countWeaponItems;
-};
-
-[_reclaimerBox] call _fn_countWeaponItems;
-
-ADD_TO(_itemCount,count (itemCargo _reclaimerBox))
-ADD_TO(_magazineCount,count (magazineCargo _reclaimerBox))
-ADD_TO(_backpackCount,count (backpackCargo _reclaimerBox))
-
-// delete all inventory
-clearItemCargoGlobal _reclaimerBox;
-clearBackpackCargoGlobal _reclaimerBox;
-clearWeaponCargoGlobal _reclaimerBox;
-clearMagazineCargoGlobal _reclaimerBox;
-
-private _totalPoints = 0;
-ADD_TO(_totalPoints,_weaponCount * BLWK_IRP_weapons)
-ADD_TO(_totalPoints,_magazineCount * BLWK_IRP_magazines)
-ADD_TO(_totalPoints,_itemCount * BLWK_IRP_items)
-ADD_TO(_totalPoints,_backpackCount * BLWK_IRP_backpacks)
-
-private _currentPoints = missionNamespace getVariable ["BLWK_communityKillPoints",0];
-missionNamespace setVariable ["BLWK_communityKillPoints",_totalPoints + _currentPoints,true];
+true

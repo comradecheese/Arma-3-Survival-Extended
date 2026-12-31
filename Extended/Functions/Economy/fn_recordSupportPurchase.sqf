@@ -26,6 +26,8 @@ if (!isRemoteExecuted) exitWith {false};
 
 if (isRemoteExecutedJIP) exitWith {false};
 
+if (canSuspend) exitWith {false};
+
 if !(localNamespace getVariable ["ASX_economyInitialized", false]) exitWith {false};
 
 params [
@@ -72,9 +74,7 @@ if (_supportIndex < 0) exitWith {
 
 private _price = (_supports select _supportIndex) select 0;
 
-if !(_price isEqualType 0) exitWith {false};
-
-if (!finite _price || {_price <= 0}) exitWith {false};
+if !([_price, false] call ASX_fnc_isValidPointAmount) exitWith {false};
 
 // =============================================================
 // PREVENT DUPLICATE PURCHASE RECORDS

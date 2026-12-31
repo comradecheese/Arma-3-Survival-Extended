@@ -43,9 +43,7 @@ if !(_unit isKindOf "CAManBase") exitWith {false};
 
 if !(_direction in ["DEPOSIT", "WITHDRAW"]) exitWith {false};
 
-if (!finite _amount || {_amount <= 0}) exitWith {false};
-
-if (_amount != floor _amount) exitWith {false};
+if !([_amount, false, true] call ASX_fnc_isValidPointAmount) exitWith {false};
 
 if (_requestID isEqualTo "" || {count _requestID > 128}) exitWith {false};
 
@@ -68,6 +66,17 @@ private _receipts = localNamespace getVariable "ASX_communityTransferReceipts";
 private _transactionKey = format ["%1:%2", _uid, _requestID];
 
 private _receipt = _receipts getOrDefault [_transactionKey, []];
+
+// =============================================================
+// VALIDATE TRANSACTION REPLAY
+// =============================================================
+
+if (!(_receipt isEqualTo []) && {!((_receipt select [0, 3]) isEqualTo [_requestID, _direction, _amount])}) exitWith {
+
+    [format ["Community transfer rejected: transaction payload mismatch. Player: %1 | Request: %2.", name _unit, _requestID], "WARN", "ECONOMY"] call ASX_fnc_log;
+
+    false
+};
 
 private _accounts = localNamespace getVariable "ASX_playerAccounts";
 

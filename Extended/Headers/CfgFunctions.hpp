@@ -55,5 +55,24 @@ class ASX
         class finishPoolWithdrawal {};
         class completePoolWithdrawal {};
         class receivePoolWithdrawalResult {};
+
+        // Item reclaimer
+        class registerItemReclaimer {};
+        class requestItemReclaim {};
+
+        // Service purchases
+        class submitServicePurchase {};
+        class requestServicePurchase {};
+        class receiveServicePurchase {};
+
+        // Loot rewards
+        class requestLootReward {};
+        class receiveLootReward {};
+
+        // Civilian penalties
+        class recordCivilianPenalty {};
+
+        // Transaction validation
+        class isValidPointAmount {};
     };
 };

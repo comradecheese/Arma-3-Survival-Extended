@@ -36,6 +36,7 @@ for "_i" from 1 to NUM_CIVILIANS do {
 
 	private _group = createGroup [civilian,true];
 	private _unit = _group createUnit [CIVILIAN_CLASS, _spawnPosition, [], 0.5, "NONE"];
+	_unit setVariable ["ASX_registeredCivilian", true];
 
 	// give them a random look
 	[_unit] call BLWK_fnc_civRandomGear; 

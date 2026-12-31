@@ -27,6 +27,8 @@ if (!isRemoteExecuted) exitWith {false};
 
 if (isRemoteExecutedJIP) exitWith {false};
 
+if (canSuspend) exitWith {false};
+
 if !(localNamespace getVariable ["ASX_economyInitialized", false]) exitWith {false};
 
 params [
@@ -107,9 +109,14 @@ private _account = _accounts getOrDefault [
 
 private _previousBalance = _account get "balance";
 
-_object setVariable ["ASX_buildPurchaseProcessed", true];
+if (_free || {_price isEqualTo 0}) exitWith {
 
-if (_free || {_price isEqualTo 0}) exitWith {true};
+    _object setVariable ["ASX_buildPurchaseProcessed", true];
+
+    _object setVariable ["ASX_buildPurchaseDebited", false];
+
+    true
+};
 
 if (_previousBalance < _price) exitWith {
     [format ["ASX construction expenditure not recorded for %1. Required: %2 | Balance: %3.", name _unit, _price, _previousBalance], "WARN", "ECONOMY"] call ASX_fnc_log;
@@ -126,6 +133,8 @@ private _newBalance = _previousBalance - _price;
 _account set ["balance", _newBalance];
 
 _account set ["totalSpent", (_account get "totalSpent") + _price];
+
+_object setVariable ["ASX_buildPurchaseProcessed", true];
 
 _object setVariable ["ASX_buildPurchaseDebited", true];
 

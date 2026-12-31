@@ -42,7 +42,7 @@ if (_object isEqualTo (missionNamespace getVariable ["BLWK_randomWeaponBox", obj
 
 private _onSoldCode = getText (missionConfigFile >> "BLWK_buildableItems" >> typeOf _object >> "onSold");
 
-if (_onSoldCode isEqualTo "") exitWith {
+if (_onSoldCode isEqualTo "" || {typeOf _object isEqualTo "Land_GarbageContainer_open_F"}) exitWith {
     [player, _object] remoteExecCall ["ASX_fnc_requestBuildSale", 2];
 
     true

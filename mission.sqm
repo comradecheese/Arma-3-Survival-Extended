@@ -16,29 +16,32 @@ class EditorData
 	};
 	class Camera
 	{
-		pos[]={-5.2883744,1717.4747,3.1032965};
-		dir[]={0.02320767,-0.9997291,-0.0017771423};
-		up[]={0.99681073,0.023275286,-0.076331422};
-		aside[]={-0.076352112,0,-0.9970808};
+		pos[]={27.306141,1762.4462,155.9102};
+		dir[]={-0.19960786,-0.77525961,-0.5992741};
+		up[]={-0.24499276,0.63164264,-0.73553121};
+		aside[]={-0.94875467,0,0.31601384};
 	};
 };
 binarizationWanted=0;
-sourceName="Arma3Survival";
+sourceName="arma3survivalextended";
 addons[]=
 {
 	"A3_Characters_F",
+	"real_uniform_unlock",
 	"A3_Characters_F_Exp_Civil",
 	"A3_Weapons_F",
 	"A3_Characters_F_Exp",
+	"real_hide_casual_content",
 	"A3_Modules_F_Curator_Curator",
 	"A3_Structures_F_Naval_Piers",
+	"WBK_BloodDyingMod",
 	"A3_Structures_F_Walls"
 };
 class AddonsMetaData
 {
 	class List
 	{
-		items=5;
+		items=8;
 		class Item0
 		{
 			className="A3_Characters_F";
@@ -48,31 +51,48 @@ class AddonsMetaData
 		};
 		class Item1
 		{
+			className="real_uniform_unlock";
+			name="Real Uniform Unlock";
+			author="amartyn";
+		};
+		class Item2
+		{
 			className="A3_Characters_F_Exp";
 			name="Arma 3 Apex - Characters and Clothing";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item2
+		class Item3
 		{
 			className="A3_Weapons_F";
 			name="Arma 3 Alpha - Weapons and Accessories";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item3
+		class Item4
+		{
+			className="real_hide_casual_content";
+			name="Real Hide Casual Content";
+			author="amartyn";
+		};
+		class Item5
 		{
 			className="A3_Modules_F_Curator";
 			name="Arma 3 Zeus Update - Scripted Modules";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
 		};
-		class Item4
+		class Item6
 		{
 			className="A3_Structures_F";
 			name="Arma 3 - Buildings and Structures";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
+		};
+		class Item7
+		{
+			className="WBK_BloodDyingMod";
+			name="WBK_BloodDyingMod";
 		};
 	};
 };
@@ -104,13 +124,7 @@ class CustomAttributes
 			{
 				class data
 				{
-					class type
-					{
-						type[]=
-						{
-							"ARRAY"
-						};
-					};
+					singleType="ARRAY";
 				};
 			};
 		};
@@ -122,13 +136,7 @@ class CustomAttributes
 			{
 				class data
 				{
-					class type
-					{
-						type[]=
-						{
-							"SCALAR"
-						};
-					};
+					singleType="SCALAR";
 					value=1;
 				};
 			};
@@ -141,13 +149,7 @@ class CustomAttributes
 			{
 				class data
 				{
-					class type
-					{
-						type[]=
-						{
-							"SCALAR"
-						};
-					};
+					singleType="SCALAR";
 					value=2;
 				};
 			};
@@ -165,13 +167,7 @@ class CustomAttributes
 			{
 				class data
 				{
-					class type
-					{
-						type[]=
-						{
-							"SCALAR"
-						};
-					};
+					singleType="SCALAR";
 					value=2;
 				};
 			};
@@ -233,7 +229,7 @@ class Mission
 					};
 					id=10;
 					type="C_man_1_1_F";
-					atlOffset=1860.2219;
+					atlOffset=1816.5679;
 					class CustomAttributes
 					{
 						class Attribute0
@@ -244,13 +240,7 @@ class Mission
 							{
 								class data
 								{
-									class type
-									{
-										type[]=
-										{
-											"STRING"
-										};
-									};
+									singleType="STRING";
 									value="Male02GRE";
 								};
 							};
@@ -263,13 +253,7 @@ class Mission
 							{
 								class data
 								{
-									class type
-									{
-										type[]=
-										{
-											"SCALAR"
-										};
-									};
+									singleType="SCALAR";
 									value=1.04;
 								};
 							};
@@ -293,7 +277,7 @@ class Mission
 					};
 					id=58;
 					type="C_Man_casual_2_F";
-					atlOffset=1860.2219;
+					atlOffset=1817.2042;
 				};
 				class Item2
 				{
@@ -321,7 +305,7 @@ class Mission
 					};
 					id=60;
 					type="C_Man_casual_3_F";
-					atlOffset=1860.2214;
+					atlOffset=1816.4835;
 					class CustomAttributes
 					{
 						class Attribute0
@@ -332,13 +316,7 @@ class Mission
 							{
 								class data
 								{
-									class type
-									{
-										type[]=
-										{
-											"STRING"
-										};
-									};
+									singleType="STRING";
 									value="Male02GRE";
 								};
 							};
@@ -351,13 +329,7 @@ class Mission
 							{
 								class data
 								{
-									class type
-									{
-										type[]=
-										{
-											"SCALAR"
-										};
-									};
+									singleType="SCALAR";
 									value=0.95999998;
 								};
 							};
@@ -398,7 +370,7 @@ class Mission
 					};
 					id=64;
 					type="C_man_sport_2_F";
-					atlOffset=1860.2219;
+					atlOffset=1816.8159;
 				};
 				class Item5
 				{
@@ -433,7 +405,7 @@ class Mission
 					};
 					id=68;
 					type="C_Man_casual_4_F";
-					atlOffset=1860.2219;
+					atlOffset=1817.162;
 				};
 				class Item7
 				{
@@ -479,7 +451,7 @@ class Mission
 					};
 					id=72;
 					type="C_Man_casual_6_F";
-					atlOffset=1860.2219;
+					atlOffset=1816.9264;
 				};
 				class Item9
 				{
@@ -497,7 +469,7 @@ class Mission
 					};
 					id=74;
 					type="C_man_polo_1_F";
-					atlOffset=1860.2219;
+					atlOffset=1817.0103;
 				};
 				class Item10
 				{
@@ -515,7 +487,7 @@ class Mission
 					};
 					id=76;
 					type="C_man_polo_2_F";
-					atlOffset=1860.2219;
+					atlOffset=1814.6879;
 					class CustomAttributes
 					{
 						class Attribute0
@@ -526,13 +498,7 @@ class Mission
 							{
 								class data
 								{
-									class type
-									{
-										type[]=
-										{
-											"STRING"
-										};
-									};
+									singleType="STRING";
 									value="Male05GRE";
 								};
 							};
@@ -545,13 +511,7 @@ class Mission
 							{
 								class data
 								{
-									class type
-									{
-										type[]=
-										{
-											"SCALAR"
-										};
-									};
+									singleType="SCALAR";
 									value=1.04;
 								};
 							};
@@ -586,7 +546,7 @@ class Mission
 					};
 					id=151;
 					type="C_Man_casual_1_F";
-					atlOffset=0.00024414063;
+					atlOffset=0.00024414062;
 					class CustomAttributes
 					{
 						class Attribute0
@@ -597,13 +557,7 @@ class Mission
 							{
 								class data
 								{
-									class type
-									{
-										type[]=
-										{
-											"STRING"
-										};
-									};
+									singleType="STRING";
 									value="Male03GRE";
 								};
 							};
@@ -616,13 +570,7 @@ class Mission
 							{
 								class data
 								{
-									class type
-									{
-										type[]=
-										{
-											"SCALAR"
-										};
-									};
+									singleType="SCALAR";
 									value=1.04;
 								};
 							};
@@ -657,7 +605,7 @@ class Mission
 					};
 					id=153;
 					type="C_Man_casual_2_F";
-					atlOffset=1860.2219;
+					atlOffset=1815.509;
 				};
 				class Item13
 				{
@@ -686,7 +634,7 @@ class Mission
 					};
 					id=155;
 					type="C_Man_casual_3_F";
-					atlOffset=1860.2219;
+					atlOffset=1815.0107;
 				};
 				class Item14
 				{
@@ -704,7 +652,7 @@ class Mission
 					};
 					id=157;
 					type="C_man_sport_1_F";
-					atlOffset=1860.2219;
+					atlOffset=1814.8293;
 				};
 				class Item15
 				{
@@ -722,7 +670,7 @@ class Mission
 					};
 					id=159;
 					type="C_man_sport_2_F";
-					atlOffset=1860.2219;
+					atlOffset=1815.3994;
 				};
 				class Item16
 				{
@@ -751,7 +699,7 @@ class Mission
 					};
 					id=161;
 					type="C_man_sport_3_F";
-					atlOffset=1860.2219;
+					atlOffset=1814.8527;
 				};
 				class Item17
 				{
@@ -769,7 +717,7 @@ class Mission
 					};
 					id=163;
 					type="C_Man_casual_5_F";
-					atlOffset=1860.2219;
+					atlOffset=1816.8049;
 				};
 				class Item18
 				{
@@ -787,7 +735,7 @@ class Mission
 					};
 					id=167;
 					type="C_man_polo_1_F";
-					atlOffset=1860.2219;
+					atlOffset=1814.4613;
 				};
 				class Item19
 				{
@@ -805,7 +753,7 @@ class Mission
 					};
 					id=165;
 					type="C_Man_casual_6_F";
-					atlOffset=1860.2219;
+					atlOffset=1816.9172;
 				};
 				class Item20
 				{
@@ -823,7 +771,7 @@ class Mission
 					};
 					id=169;
 					type="C_Man_casual_1_F";
-					atlOffset=1860.2219;
+					atlOffset=1814.3712;
 				};
 				class Item21
 				{
@@ -841,7 +789,7 @@ class Mission
 					};
 					id=173;
 					type="C_Man_casual_3_F";
-					atlOffset=1860.2219;
+					atlOffset=1814.8391;
 				};
 				class Item22
 				{
@@ -859,7 +807,7 @@ class Mission
 					};
 					id=175;
 					type="C_man_sport_2_F";
-					atlOffset=1860.2219;
+					atlOffset=1815.9536;
 				};
 				class Item23
 				{
@@ -877,7 +825,7 @@ class Mission
 					};
 					id=177;
 					type="C_man_sport_3_F";
-					atlOffset=1860.2219;
+					atlOffset=1814.8783;
 				};
 				class Item24
 				{
@@ -895,31 +843,25 @@ class Mission
 					};
 					id=179;
 					type="C_Man_casual_4_F";
-					atlOffset=1860.2219;
+					atlOffset=1814.3578;
 				};
 			};
 			class Attributes
 			{
 			};
 			id=0;
-			atlOffset=1860.2219;
+			atlOffset=1816.5679;
 			class CustomAttributes
 			{
 				class Attribute0
 				{
 					property="groupID";
-					expression="_this setGroupID [_value];";
+					expression="                            if (isNil 'CBA_fnc_setCallsign') then {                                _this setGroupId [_value];                            } else {                                [_this, _value] call CBA_fnc_setCallsign;                            };";
 					class Value
 					{
 						class data
 						{
-							class type
-							{
-								type[]=
-								{
-									"STRING"
-								};
-							};
+							singleType="STRING";
 							value="Survivors";
 						};
 					};
@@ -937,7 +879,7 @@ class Mission
 			name="BLWK_zeus";
 			id=116;
 			type="ModuleCurator_F";
-			atlOffset=1862.9092;
+			atlOffset=1816.4695;
 			class CustomAttributes
 			{
 				class Attribute0
@@ -948,13 +890,7 @@ class Mission
 					{
 						class data
 						{
-							class type
-							{
-								type[]=
-								{
-									"STRING"
-								};
-							};
+							singleType="STRING";
 							value="#adminLogged";
 						};
 					};
@@ -967,13 +903,7 @@ class Mission
 					{
 						class data
 						{
-							class type
-							{
-								type[]=
-								{
-									"SCALAR"
-								};
-							};
+							singleType="SCALAR";
 							value=0;
 						};
 					};
@@ -986,13 +916,7 @@ class Mission
 					{
 						class data
 						{
-							class type
-							{
-								type[]=
-								{
-									"STRING"
-								};
-							};
+							singleType="STRING";
 							value="";
 						};
 					};
@@ -1005,13 +929,7 @@ class Mission
 					{
 						class data
 						{
-							class type
-							{
-								type[]=
-								{
-									"SCALAR"
-								};
-							};
+							singleType="SCALAR";
 							value=3;
 						};
 					};
@@ -1034,7 +952,7 @@ class Mission
 			};
 			id=123;
 			type="Land_Pier_Box_F";
-			atlOffset=1860.2166;
+			atlOffset=1817.1566;
 			class CustomAttributes
 			{
 				class Attribute0
@@ -1045,13 +963,7 @@ class Mission
 					{
 						class data
 						{
-							class type
-							{
-								type[]=
-								{
-									"BOOL"
-								};
-							};
+							singleType="BOOL";
 							value=0;
 						};
 					};
@@ -1070,7 +982,7 @@ class Mission
 			isPlayable=1;
 			id=187;
 			type="HeadlessClient_F";
-			atlOffset=0.00024414063;
+			atlOffset=0.00024414062;
 		};
 		class Item4
 		{
@@ -1082,7 +994,7 @@ class Mission
 			title="Why is this up here?";
 			description="To support other maps. Some maps have different terrain/water heights and if this was on the ground here, it will be underneath it on a mod map in some cases." \n "" \n "With it this high, in gerneral, you just need to change the map name on the folder/PBO to support another map.";
 			id=197;
-			atlOffset=1859.1218;
+			atlOffset=1813.3873;
 		};
 		class Item5
 		{

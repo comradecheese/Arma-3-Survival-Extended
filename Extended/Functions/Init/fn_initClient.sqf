@@ -26,6 +26,37 @@ if (localNamespace getVariable ["ASX_clientInitialized", false]) exitWith {true}
 // Future client-side systems will be initialised here.
 
 // =============================================================
+// ITEM RECLAIMER ACTION SYNCHRONISATION
+// =============================================================
+
+[] spawn {
+    while {hasInterface} do {
+
+        if (!isNull player) then {
+
+            private _reclaimers = player nearObjects [
+                "Land_GarbageContainer_open_F",
+                30
+            ];
+
+            {
+                if !(_x getVariable ["ASX_reclaimerActionsAdded", false]) then {
+
+                    private _storageBox = _x getVariable ["BLWK_reclaimBox", objNull];
+
+                    if (!isNull _storageBox) then {
+                        [_x] call BLWK_fnc_itemReclaimer_addActions;
+                    };
+                };
+
+            } forEach _reclaimers;
+        };
+
+        sleep 2;
+    };
+};
+
+// =============================================================
 // ECONOMY INITIALISATION
 // =============================================================
 

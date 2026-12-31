@@ -22,6 +22,14 @@ if (isRemoteExecutedJIP || {canSuspend}) exitWith {false};
 
 if !(localNamespace getVariable ["ASX_economyInitialized", false]) exitWith {false};
 
+if !(_this isEqualType []) exitWith {false};
+
+if (count _this != 5) exitWith {false};
+
+if !((_this select 3) isEqualType true) exitWith {false};
+
+if !((_this select 4) isEqualType objNull) exitWith {false};
+
 params [
     ["_unit", objNull, [objNull]],
     ["_entryID", "", [""]],
@@ -29,6 +37,10 @@ params [
     ["_delivered", false, [true]],
     ["_object", objNull, [objNull]]
 ];
+
+if (_entryID isEqualTo "" || {count _entryID > 128}) exitWith {false};
+
+if (_requestID isEqualTo "" || {count _requestID > 128}) exitWith {false};
 
 if (isNull _unit || {!isPlayer _unit}) exitWith {false};
 
@@ -60,7 +72,12 @@ private _previousResult = _results getOrDefault [_transactionKey, []];
 
 if !(_previousResult isEqualTo []) exitWith {
 
-    if ((_previousResult select 0) != _entryID) exitWith {false};
+    if !(_previousResult isEqualTo [_entryID, _requestID, _delivered]) exitWith {
+
+        ["Pool withdrawal rejected: completion payload mismatch.", "WARN", "ECONOMY"] call ASX_fnc_log;
+
+        false
+    };
 
     _previousResult remoteExecCall ["ASX_fnc_receivePoolWithdrawalResult", _sender];
 
@@ -103,6 +120,15 @@ if (_isBuildDelivery && {isNull _object || {(owner _object) != _sender}}) exitWi
 if (_isBuildDelivery && {(toLowerANSI (typeOf _object)) != (toLowerANSI _itemClass)}) exitWith {false};
 
 if (_isBuildDelivery && {!((_object getVariable ["ASX_poolEntryID", ""]) isEqualTo "")}) exitWith {false};
+
+if (_isBuildDelivery && {_object getVariable ["ASX_buildPurchaseProcessed", false]}) exitWith {
+
+    ["Pool withdrawal rejected: construction object already registered.", "WARN", "ECONOMY"] call ASX_fnc_log;
+
+    false
+};
+
+if (_itemType isEqualTo "SUPPORT" && {!isNull _object}) exitWith {false};
 
 // =============================================================
 // COMPLETE DELIVERY

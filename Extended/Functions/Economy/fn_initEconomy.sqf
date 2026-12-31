@@ -60,6 +60,12 @@ localNamespace setVariable ["ASX_poolReservations", createHashMap];
 localNamespace setVariable ["ASX_poolWithdrawalResults", createHashMap];
 
 // =============================================================
+// ITEM RECLAIMERS
+// =============================================================
+
+localNamespace setVariable ["ASX_itemReclaimers", createHashMap];
+
+// =============================================================
 // COMMUNITY ACCOUNT
 // =============================================================
 
@@ -68,6 +74,28 @@ private _startingCommunityPoints = missionNamespace getVariable ["BLWK_startingC
 localNamespace setVariable ["ASX_communityPoints", _startingCommunityPoints];
 
 missionNamespace setVariable ["BLWK_communityKillPoints", _startingCommunityPoints, true];
+
+// =============================================================
+// SERVICE PURCHASE RECORDS
+// =============================================================
+
+localNamespace setVariable ["ASX_servicePurchaseReceipts", createHashMap];
+
+localNamespace setVariable ["ASX_pendingBoxSpin", []];
+
+// =============================================================
+// LOOT REWARDS
+// =============================================================
+
+localNamespace setVariable ["ASX_lootRewardObjects", createHashMap];
+
+localNamespace setVariable ["ASX_nextLootRewardID", 0];
+
+// =============================================================
+// CIVILIAN PENALTY RECORDS
+// =============================================================
+
+localNamespace setVariable ["ASX_nextCivilianPenaltyID", 0];
 
 // =============================================================
 // INITIALISATION COMPLETE

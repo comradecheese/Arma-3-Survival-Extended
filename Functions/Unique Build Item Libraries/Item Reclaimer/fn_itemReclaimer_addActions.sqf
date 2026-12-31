@@ -20,6 +20,7 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+	Modifed by: comradecheese
 ---------------------------------------------------------------------------- */
 scriptName "BLWK_fnc_itemReclaimer_addActions";
 
@@ -32,13 +33,28 @@ if (isNull _reclaimerObject) exitWith {
 	nil
 };
 
+// =============================================================
+// VALIDATE ACTION REGISTRATION
+// =============================================================
+
+if (_reclaimerObject getVariable ["ASX_reclaimerActionsAdded", false]) exitWith {};
+
+private _storageBox = _reclaimerObject getVariable ["BLWK_reclaimBox", objNull];
+
+if (isNull _storageBox) exitWith {};
+
 _reclaimerObject addAction [
 	"Open Item Reclaimer Inventory",	// title
 	{
 		params ["_target", "_caller"];
 
-		// open up invisible storage box
-		_caller action ["Gear",_target getVariable "BLWK_reclaimBox"];
+		private _storageBox = _target getVariable ["BLWK_reclaimBox", objNull];
+
+		if (isNull _storageBox) exitWith {
+			["Item reclaimer inventory is not available."] call KISKA_fnc_errorNotification;
+		};
+
+		_caller action ["Gear", _storageBox];
 	},
 	nil,		// arguments
 	200,		// priority
@@ -61,7 +77,6 @@ _reclaimerObject addAction [
 	{},
 	{
 		[_this select 0] call BLWK_fnc_itemReclaimer_reclaim;
-		["Items Reclaimed"] call KISKA_fnc_notification;
 	},
 	{},
 	[],
@@ -71,5 +86,10 @@ _reclaimerObject addAction [
 	false
 ] call BIS_fnc_holdActionAdd;
 
+// =============================================================
+// COMPLETE LOCAL REGISTRATION
+// =============================================================
+
+_reclaimerObject setVariable ["ASX_reclaimerActionsAdded", true, false];
 
 nil

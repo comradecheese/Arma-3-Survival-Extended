@@ -21,28 +21,31 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+	Modified by: comradecheese
 ---------------------------------------------------------------------------- */
+scriptName "BLWK_fnc_healPlayer";
+
+// =============================================================
+// VALIDATION
+// =============================================================
+
+if (!hasInterface) exitWith {false};
+
 params [
-	["_player",player,[objNull]]
+    ["_player", player, [objNull]]
 ];
 
+if (isNull _player || {_player != player}) exitWith {false};
 
-if (damage _player isEqualTo 0 AND {!BLWK_ACELoaded}) exitWith {
-	["You have no damage to heal"] call KISKA_fnc_notification;
+if (damage _player isEqualTo 0 && {!BLWK_ACELoaded}) exitWith {
+
+    ["You have no damage to heal."] call KISKA_fnc_notification;
+
+    false
 };
 
-private _killPoints = missionNamespace getVariable ["BLWK_playerKillPoints",0];
+// =============================================================
+// SUBMIT SERVICE PURCHASE
+// =============================================================
 
-if (_killPoints < BLWK_pointsForHeal) exitWith {
-	["You do not have enough points to heal"] call KISKA_fnc_notification;
-};
-
-_killPoints = _killPoints - BLWK_pointsForHeal;
-
-missionNamespace setVariable ["BLWK_playerKillPoints",_killPoints];
-
-_player setDamage 0;
-
-if (BLWK_dontUseRevive AND {BLWK_ACELoaded}) then {
-	[_player] call ace_medical_treatment_fnc_fullHealLocal;
-};
+["HEAL"] call ASX_fnc_submitServicePurchase

@@ -19,30 +19,21 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+	Modified by: comradecheese
 ---------------------------------------------------------------------------- */
 scriptName "BLWK_fnc_itemReclaimer_init";
 
-params ["_reclaimerObject"];
+if (!hasInterface) exitWith {false};
 
-if (isNull _reclaimerObject) exitWith {
-	["_reclaimerObject was null, exiting...",true] call KISKA_fnc_log;
-	nil
-};
+params [
+    ["_reclaimerObject", objNull, [objNull]]
+];
 
-// create a storage box for the dumbster and then hide it
-private _storageBox = "Box_NATO_Ammo_F" createVehicle (position player);
-// delete all inventory
-clearItemCargoGlobal _storageBox;
-clearBackpackCargoGlobal _storageBox;
-clearWeaponCargoGlobal _storageBox;
-clearMagazineCargoGlobal _storageBox;
-[_storageBox] remoteExecCall ["hideObjectGlobal",2];
-_storageBox allowDamage false;
-[_storageBox] call BLWK_fnc_addAllowDamageEH;
+if (isNull _reclaimerObject) exitWith {false};
 
-// storage box needs to be within 5m of player when using GEAR action command
-_storageBox attachTo [_reclaimerObject,[0,0,0]];
+[player, _reclaimerObject] remoteExecCall [
+    "ASX_fnc_registerItemReclaimer",
+    2
+];
 
-_reclaimerObject setVariable ["BLWK_reclaimBox",_storageBox,true];
-
-[_reclaimerObject] remoteExecCall ["BLWK_fnc_itemReclaimer_addActions",BLWK_allClientsTargetId,_reclaimerObject];
+true

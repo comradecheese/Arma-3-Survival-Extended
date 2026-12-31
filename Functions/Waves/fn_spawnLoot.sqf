@@ -42,6 +42,8 @@ Author(s):
 
 if (!isServer) exitWith {false};
 
+private _rewardObjects = localNamespace getVariable "ASX_lootRewardObjects";
+
 
 /* ----------------------------------------------------------------------------
 	Delete Previous Loot Markers
@@ -190,6 +192,7 @@ if (!BLWK_supportDishFound) then {
 	};
 
 	BLWK_supportDish = createVehicle [SUPPORT_SATT_CLASS, ASLToATL (selectRandom _sortedPositions), [], 0, "CAN_COLLIDE"];
+	_rewardObjects set ["SUPPORT_DISH", BLWK_supportDish];
 	publicVariable "BLWK_supportDish";
 	BLWK_supportDish allowDamage false;
 	_addToZeusArray pushBack BLWK_supportDish;
@@ -224,6 +227,7 @@ if (!(isNil "BLWK_moneyPile") AND {!(isNull BLWK_moneyPile)}) then {
 };
 
 BLWK_moneyPile = createVehicle [MONEY_PILE_CLASS, ASLToATL (call _fn_getASpawnPosition), [], 0, "CAN_COLLIDE"];
+_rewardObjects set ["MONEY_PILE", BLWK_moneyPile];
 publicVariable "BLWK_moneyPile";
 BLWK_moneyPile allowDamage false;
 _addToZeusArray pushBack BLWK_moneyPile;

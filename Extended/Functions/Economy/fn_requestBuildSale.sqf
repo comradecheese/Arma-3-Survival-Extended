@@ -26,6 +26,8 @@ if (!isRemoteExecuted) exitWith {false};
 
 if (isRemoteExecutedJIP) exitWith {false};
 
+if (canSuspend) exitWith {false};
+
 if !(localNamespace getVariable ["ASX_economyInitialized", false]) exitWith {false};
 
 params [
@@ -101,11 +103,17 @@ if (_properties isEqualTo []) exitWith {false};
 
 private _onSoldCode = getText (missionConfigFile >> "BLWK_buildableItems" >> typeOf _object >> "onSold");
 
-if (_onSoldCode != "") exitWith {
+private _isReclaimer = typeOf _object isEqualTo "Land_GarbageContainer_open_F";
+
+if (_onSoldCode != "" && {!_isReclaimer}) exitWith {
     ["This item requires its original special sale handler."] call _reject
 };
 
 private _originalPrice = _properties select PRICE;
+
+if !([_originalPrice] call ASX_fnc_isValidPointAmount) exitWith {
+    ["Invalid construction resale price."] call _reject
+};
 
 private _resalePercentage = getNumber (missionConfigFile >> "ASX_Settings" >> "constructionResalePercentage");
 
@@ -114,6 +122,17 @@ _resalePercentage = (_resalePercentage max 0) min 100;
 private _salePrice = round (_originalPrice * (_resalePercentage / 100));
 
 private _creditASX = _object getVariable ["ASX_buildPurchaseDebited", false];
+
+// =============================================================
+// VALIDATE RESALE ELIGIBILITY
+// =============================================================
+
+if (!_creditASX) then {
+
+    _salePrice = 0;
+
+    [format ["Construction item %1 was not charged to ASX. Resale value set to zero.", _className], "DEBUG", "ECONOMY"] call ASX_fnc_log;
+};
 
 // =============================================================
 // LOCK TRANSACTION
@@ -128,12 +147,48 @@ localNamespace setVariable ["ASX_nextBuildSaleID", _saleID];
 private _objectID = netId _object;
 
 // =============================================================
+// ITEM RECLAIMER INVENTORY
+// =============================================================
+
+private _reclaimerBox = objNull;
+
+private _reclaimSuccessful = true;
+
+if (_isReclaimer) then {
+
+    private _reclaimers = localNamespace getVariable "ASX_itemReclaimers";
+
+    private _entry = _reclaimers getOrDefault [netId _object, []];
+
+    _reclaimerBox = _entry param [1, objNull];
+
+    if (isNull _reclaimerBox) then {
+
+        _reclaimSuccessful = false;
+
+    } else {
+
+        _reclaimerBox lockInventory true;
+
+        _reclaimSuccessful = [_unit, _object] call ASX_fnc_requestItemReclaim;
+
+        if (!_reclaimSuccessful) then {
+            _reclaimerBox lockInventory false;
+        };
+    };
+};
+
+if (!_reclaimSuccessful) exitWith {
+    ["Failed to reclaim the item's inventory."] call _reject
+};
+
+// =============================================================
 // REMOVE OBJECT AND CONFIRM SALE
 // =============================================================
 
-[_object, _objectID, _unit, _uid, _sender, _saleID, _salePrice, _creditASX, _className] spawn {
+[_object, _objectID, _unit, _uid, _sender, _saleID, _salePrice, _creditASX, _className, _reclaimerBox] spawn {
 
-    params ["_object", "_objectID", "_unit", "_uid", "_sender", "_saleID", "_salePrice", "_creditASX", "_className"];
+    params ["_object", "_objectID", "_unit", "_uid", "_sender", "_saleID", "_salePrice", "_creditASX", "_className", "_reclaimerBox"];
 
     deleteVehicle _object;
 
@@ -148,11 +203,30 @@ private _objectID = netId _object;
     if (!isNull _object) exitWith {
         _object setVariable ["ASX_buildSalePending", false];
 
+        if (!isNull _reclaimerBox) then {
+            _reclaimerBox lockInventory false;
+        };
+
         [format ["Construction sale %1 failed: object deletion timed out.", _saleID], "ERROR", "ECONOMY"] call ASX_fnc_log;
 
         if (!isNull _unit && {owner _unit isEqualTo _sender}) then {
             ["Construction sale failed."] remoteExecCall ["KISKA_fnc_errorNotification", _sender];
         };
+    };
+
+    // =============================================================
+    // CLEAN UP ITEM RECLAIMER
+    // =============================================================
+
+    if (!isNull _reclaimerBox) then {
+
+        deleteVehicle _reclaimerBox;
+
+        private _reclaimers = localNamespace getVariable "ASX_itemReclaimers";
+
+        _reclaimers deleteAt _objectID;
+
+        [format ["Removed item reclaimer registration: %1.", _objectID], "DEBUG", "ECONOMY"] call ASX_fnc_log;
     };
 
     // =============================================================

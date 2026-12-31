@@ -10,5 +10,6 @@ class ASX_Settings
     // ECONOMY SETTINGS
     // =============================================================
 
-    constructionResalePercentage = 75;
+    constructionResalePercentage = 100;
+    weaponBoxSpinCost = 200;
 };

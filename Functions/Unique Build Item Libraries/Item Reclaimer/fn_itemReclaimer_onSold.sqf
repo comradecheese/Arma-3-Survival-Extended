@@ -20,14 +20,10 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+	Modified by: comradecheese
 ---------------------------------------------------------------------------- */
 scriptName "BLWK_fnc_itemReclaimer_onSold";
 
-params ["_reclaimerObject"];
+// Reclaimer sales must be processed through ASX.
 
-if (isNull _reclaimerObject) exitWith {
-	["_object was null, exiting...",true] call KISKA_fnc_log;
-	nil
-};
-
-[_reclaimerObject] call BLWK_fnc_itemReclaimer_reclaim;
+false

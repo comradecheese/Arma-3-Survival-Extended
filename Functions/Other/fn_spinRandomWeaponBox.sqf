@@ -30,13 +30,45 @@ Author(s):
 #define SLEEP_TIME 0.1
 #define NUMBER_OF_FRAMES 25
 
-if (!canSuspend) exitWith {};
+// =============================================================
+// VALIDATE EXECUTION
+// =============================================================
 
-// so that others can't use the box
-missionNamespace setVariable ["BLWK_randomWeaponBoxInUse",true,true];
+if (!isServer || {!canSuspend}) exitWith {};
+
+params [
+    ["_box", objNull, [objNull]],
+    ["_transactionKey", "", [""]]
+];
+
+// =============================================================
+// VALIDATE AUTHORISED SPIN
+// =============================================================
+
+private _authorised = false;
+
+isNil {
+
+    private _pending = localNamespace getVariable ["ASX_pendingBoxSpin", []];
+
+    if (_pending isEqualTo [_box, _transactionKey]) then {
+
+        localNamespace setVariable ["ASX_pendingBoxSpin", []];
+
+        _authorised = true;
+    };
+};
+
+if (!_authorised) exitWith {
+    ["Unauthorised weapon box spin rejected.", "WARN", "ECONOMY"] call ASX_fnc_log;
+};
+
+if (isNull _box) exitWith {
+    missionNamespace setVariable ["BLWK_randomWeaponBoxInUse", false, true];
+};
 
 // create weapon holder
-private _boxPosition = getPosATL BLWK_randomWeaponBox;
+private _boxPosition = getPosATL _box;
 private _weaponHolder = createVehicle ["GroundWeaponHolder_scripted", _boxPosition, [], 0, "can_collide"];
 
 // so that people can't take a weapon while animation plays
@@ -61,7 +93,9 @@ for "_i" from 1 to NUMBER_OF_FRAMES do {
 	// if on last frame add the ammo for the selected weapon and allow player to grab it
 	if (_i isEqualTo NUMBER_OF_FRAMES) exitWith {  
 		private _ammoArray = getArray (configFile >> "CfgWeapons" >> _tempWeapon >> "magazines");
-  		_weaponHolder addMagazineCargoGlobal [selectRandom _ammoArray, 1];
+  		if !(_ammoArray isEqualTo []) then {
+    		_weaponHolder addMagazineCargoGlobal [selectRandom _ammoArray, 1];
+		};
 		// enable pick up
 		_weaponHolder enableSimulationGlobal true;
 	};
@@ -80,7 +114,7 @@ if ((weaponCargo _weaponHolder) isEqualTo []) then {
 	// animate down
 	for "_i" from 1 to NUMBER_OF_FRAMES do {
 		_weaponHolder setPosATL ((getPosATLVisual _weaponHolder) vectorDiff [0,0,_increment]);
-		_weaponHolder setVectorDirAndUp [vectorDir BLWK_randomWeaponBox, vectorUp BLWK_randomWeaponBox];
+		_weaponHolder setVectorDirAndUp [vectorDir _box, vectorUp _box];
 
 		sleep SLEEP_TIME;
 

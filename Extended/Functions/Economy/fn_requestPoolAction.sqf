@@ -47,7 +47,7 @@ if !(_action in ["BUY", "SELL", "WITHDRAW"]) exitWith {false};
 
 if !(_itemType in ["BUILD", "SUPPORT"]) exitWith {false};
 
-if (!finite _quote || {_quote < 0}) exitWith {false};
+if !([_quote] call ASX_fnc_isValidPointAmount) exitWith {false};
 
 if (_target isEqualTo "" || {count _target > 128}) exitWith {false};
 
@@ -74,6 +74,17 @@ private _receipts = localNamespace getVariable "ASX_poolActionReceipts";
 private _transactionKey = format ["%1:%2", _uid, _requestID];
 
 private _receipt = _receipts getOrDefault [_transactionKey, []];
+
+// =============================================================
+// VALIDATE TRANSACTION REPLAY
+// =============================================================
+
+if (!(_receipt isEqualTo []) && {!((_receipt select [0, 5]) isEqualTo [_action, _itemType, _target, _quote, _requestID])}) exitWith {
+
+    [format ["Pool transaction rejected: transaction payload mismatch. Player: %1 | Request: %2.", name _unit, _requestID], "WARN", "ECONOMY"] call ASX_fnc_log;
+
+    false
+};
 
 private _reservations = localNamespace getVariable "ASX_poolReservations";
 
@@ -112,6 +123,10 @@ if (_receipt isEqualTo []) then {
                 };
 
                 _catalogueEntry params ["_className", "_displayName", "_price"];
+
+                if !([_price] call ASX_fnc_isValidPointAmount) exitWith {
+                    _message = "Invalid server-side item price.";
+                };
 
                 if (_price != _quote) exitWith {
                     _message = "Catalogue price mismatch.";

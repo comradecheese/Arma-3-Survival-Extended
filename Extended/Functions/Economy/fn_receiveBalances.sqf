@@ -31,7 +31,9 @@ params [
     ["_communityPoints", -1, [123]]
 ];
 
-if (_personalPoints < 0 || {_communityPoints < 0}) exitWith {false};
+if !([_personalPoints] call ASX_fnc_isValidPointAmount) exitWith {false};
+
+if !([_communityPoints] call ASX_fnc_isValidPointAmount) exitWith {false};
 
 // =============================================================
 // UPDATE LOCAL BALANCES

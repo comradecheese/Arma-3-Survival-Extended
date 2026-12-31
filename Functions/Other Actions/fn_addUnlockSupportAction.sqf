@@ -21,7 +21,7 @@ Examples:
 
 Author(s):
 	Hilltop(Willtop) & omNomios,
-	Modified by: Ansible2 // Cipher
+	Modified by: Ansible2 // Cipher // comradecheese
 ---------------------------------------------------------------------------- */
 if (!hasInterface) exitWith {};
 
@@ -35,16 +35,9 @@ removeAllActions _satelliteDish;
 _satelliteDish addAction [ 
 	"<t color='#ff00ff'>-- Unlock Support Menu --</t>",  
 	{
-		missionNamespace setVariable ["BLWK_supportDish",nil,true];
-		missionNamespace setVariable ["BLWK_supportDishFound",true,true];
-		
-		private _onlyPlayers = call CBAP_fnc_players;
-		["TaskAssigned",["Support","Support Menu Unlocked at The Crate"]] remoteExec ["BIS_fnc_showNotification",_onlyPlayers];
-		["comNoise"] remoteExec ["playSound",_onlyPlayers];
+		params ["_target", "_caller"];
 
-		[BLWK_pointsForKill * 20] call BLWK_fnc_addPoints;
-
-		deleteVehicle (_this select 0);
+		[_caller, _target, "SUPPORT_DISH"] remoteExecCall ["ASX_fnc_requestLootReward", 2];
 	}, 
 	nil, 
 	1,  

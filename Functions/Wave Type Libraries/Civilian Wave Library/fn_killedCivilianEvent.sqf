@@ -25,11 +25,31 @@ Examples:
 
 Author(s):
 	Hilltop(Willtop) & omNomios,
-	Modified by: Ansible2 // Cipher
+	Modified by: Ansible2 // Cipher // comradecheese
 ---------------------------------------------------------------------------- */
-params ["_killedUnit", "_killer", "_instigator", "_useEffects"];
+scriptName "BLWK_fnc_killedCivilianEvent";
 
-if (!(isNull _instigator) AND {isPlayer _instigator}) then {
-	// show a player hit points and add them to there score
-	[_killedUnit] remoteExecCall ["BLWK_fnc_handleCivilianKilledEventPlayer",_instigator];
-};
+// =============================================================
+// VALIDATION
+// =============================================================
+
+if (!isServer) exitWith {false};
+
+if (isRemoteExecuted) exitWith {false};
+
+params [
+    ["_killedUnit", objNull, [objNull]],
+    ["_killer", objNull, [objNull]],
+    ["_instigator", objNull, [objNull]],
+    ["_useEffects", true, [true]]
+];
+
+if (isNull _killedUnit || {isNull _instigator}) exitWith {false};
+
+if (!isPlayer _instigator) exitWith {false};
+
+// =============================================================
+// APPLY CIVILIAN PENALTY
+// =============================================================
+
+[_killedUnit, _instigator] call ASX_fnc_recordCivilianPenalty

@@ -111,6 +111,64 @@ class CfgRemoteExec
             allowedTargets = 0;
             jip = 0;
         };
+
+        // =============================================================
+        // ASX ITEM RECLAIMER
+        // =============================================================
+
+        class ASX_fnc_registerItemReclaimer
+        {
+            allowedTargets = 2;
+            jip = 0;
+        };
+
+        class ASX_fnc_requestItemReclaim
+        {
+            allowedTargets = 2;
+            jip = 0;
+        };
+
+        // =============================================================
+        // ASX SERVICE PURCHASES
+        // =============================================================
+
+        class ASX_fnc_requestServicePurchase
+        {
+            allowedTargets = 2;
+            jip = 0;
+        };
+
+        class ASX_fnc_receiveServicePurchase
+        {
+            allowedTargets = 0;
+            jip = 0;
+        };
+
+        // =============================================================
+        // ASX LOOT REWARDS
+        // =============================================================
+
+        class ASX_fnc_requestLootReward
+        {
+            allowedTargets = 2;
+            jip = 0;
+        };
+
+        class ASX_fnc_receiveLootReward
+        {
+            allowedTargets = 0;
+            jip = 0;
+        };
+
+        // =============================================================
+        // ASX CIVILIAN PENALTIES
+        // =============================================================
+
+        class BLWK_fnc_handleCivilianKilledEventPlayer
+        {
+            allowedTargets = 0;
+            jip = 0;
+        };
     };
 
     class Commands

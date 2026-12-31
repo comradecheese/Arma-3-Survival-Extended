@@ -21,7 +21,7 @@ Examples:
 
 Author(s):
 	Hilltop(Willtop) & omNomios,
-	Modified by: Ansible2 // Cipher
+	Modified by: Ansible2 // Cipher // comradecheese
 ---------------------------------------------------------------------------- */
 if (!hasInterface) exitWith {};
 
@@ -35,11 +35,9 @@ removeAllActions _moneyPile;
 _moneyPile addAction [ 
 	"<t color='#00ff00'>-- Collect Points --</t>",  
 	{
-		missionNamespace setVariable ["BLWK_moneyPile",nil,true];
-		["pointsLootSound"] remoteExecCall ["playSound",(call CBAP_fnc_players)];
-		[30 * BLWK_pointsForKill] call BLWK_fnc_addPoints;
+		params ["_target", "_caller"];
 
-		deleteVehicle (_this select 0);
+		[_caller, _target, "MONEY_PILE"] remoteExecCall ["ASX_fnc_requestLootReward", 2]
 	}, 
 	nil, 
 	1,  

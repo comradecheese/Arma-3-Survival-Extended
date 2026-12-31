@@ -35,7 +35,9 @@ params [
     ["_price", -1, [123]]
 ];
 
-if (_saleID <= 0 || {_price < 0}) exitWith {false};
+if !([_saleID, false, true] call ASX_fnc_isValidPointAmount) exitWith {false};
+
+if !([_price] call ASX_fnc_isValidPointAmount) exitWith {false};
 
 if (getPlayerUID player != _uid) exitWith {false};
 

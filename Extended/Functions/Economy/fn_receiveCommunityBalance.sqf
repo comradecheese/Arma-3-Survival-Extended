@@ -25,7 +25,7 @@ params [
     ["_balance", -1, [123]]
 ];
 
-if (!finite _balance || {_balance < 0}) exitWith {false};
+if !([_balance] call ASX_fnc_isValidPointAmount) exitWith {false};
 
 localNamespace setVariable ["ASX_clientCommunityPoints", _balance];
 

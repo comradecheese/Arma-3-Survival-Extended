@@ -21,31 +21,39 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+	Modified by: comradecheese
 ---------------------------------------------------------------------------- */
-#define COST_OF_SPIN 200
+
+scriptName "BLWK_fnc_addWeaponBoxSpinAction";
 
 if (!hasInterface) exitWith {};
 
-params ["_randomWeaponBox"];
+params [
+    ["_randomWeaponBox", objNull, [objNull]]
+];
 
 if (isNull _randomWeaponBox) exitWith {};
 
-_randomWeaponBox addAction [
-	"<t color='#FF0000'>-- Spin The Box " + (str COST_OF_SPIN) + " --</t>",
-	{
-		// check if player has enough to use the box
-		if ((missionNamespace getVariable ["BLWK_playerKillPoints",0]) < COST_OF_SPIN) exitWith {
-			["You Do Not Enough Points To Spin The Box"] call KISKA_fnc_errorNotification;
-		};
+// =============================================================
+// RETRIEVE PRICE
+// =============================================================
 
-		[COST_OF_SPIN] call BLWK_fnc_subtractPoints;
-		remoteExec ["BLWK_fnc_spinRandomWeaponBox",2];
-	},
-	nil,
-	100,
-	true,
-	false,
-	"",
-	"!(missionNamespace getVariable ['BLWK_randomWeaponBoxInUse',false])",
-	2.5
+private _price = getNumber (missionConfigFile >> "ASX_Settings" >> "weaponBoxSpinCost");
+
+// =============================================================
+// ADD INTERACTION
+// =============================================================
+
+_randomWeaponBox addAction [
+    format ["<t color='#FF0000'>-- Spin The Box %1 --</t>", _price],
+    {
+        ["WEAPON_BOX"] call ASX_fnc_submitServicePurchase;
+    },
+    nil,
+    100,
+    true,
+    false,
+    "",
+    "!(missionNamespace getVariable ['BLWK_randomWeaponBoxInUse', false])",
+    2.5
 ];
