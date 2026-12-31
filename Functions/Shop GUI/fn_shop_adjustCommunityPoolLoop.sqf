@@ -21,139 +21,123 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+	Modified by: comradecheese
 ---------------------------------------------------------------------------- */
+#include "..\..\Headers\descriptionEXT\GUI\shopGUICommonDefines.hpp"
+
 disableSerialization;
 scriptName "BLWK_fnc_shop_adjustCommunityPoolLoop";
 
 if (!canSuspend) exitWith {
-	["Must be run in scheduled environment! Exiting to scheduled..."] call KISKA_fnc_log;
-	_this spawn BLWK_fnc_shop_adjustCommunityPoolLoop
+    _this spawn BLWK_fnc_shop_adjustCommunityPoolLoop;
 };
 
-params ["_shopDisplay"];
+params [["_shopDisplay", displayNull, [displayNull]]];
 
-// initialize global vars if not done
-if (isNil TO_STRING(BLWK_SHOP_BUILD_POOL_GVAR)) then {
-	missionNamespace setVariable [TO_STRING(BLWK_SHOP_BUILD_POOL_GVAR),[]];
-};
-if (isNil TO_STRING(BLWK_SHOP_SUPP_POOL_GVAR)) then {
-	missionNamespace setVariable [TO_STRING(BLWK_SHOP_SUPP_POOL_GVAR),[]];
-};
+if (isNull _shopDisplay) exitWith {};
 
+private _tree = _shopDisplay displayCtrl BLWK_SHOP_POOL_TREE_IDC;
 
-waitUntil {!(isNull _shopDisplay)};
+if (isNull _tree) exitWith {};
 
-private _poolTreeCtrl = _shopDisplay displayCtrl BLWK_SHOP_POOL_TREE_IDC;
+private _lastSnapshot = [];
+private _firstRefresh = true;
 
-// if tree has nothing in it add default sections
-if ((_poolTreeCtrl tvCount []) isEqualTo 0) then {
-	_poolTreeCtrl tvAdd [[],"Objects"];
-	_poolTreeCtrl tvAdd [[],"Supports"];
-};
+// =============================================================
+// COMMUNITY POOL REFRESH LOOP
+// =============================================================
 
+while {!isNull _shopDisplay && {!isNull _tree}} do {
 
-private _fn_populateList = {
-	params ["_list","_mainBranchIndex"];
-	
-	private ["_displayName_temp","_data_temp","_index_temp","_class_temp","_value_temp"];
-	_list apply {
-		_displayName_temp = _x select 0;
-		_index_temp = _poolTreeCtrl tvAdd [[_mainBranchIndex],_displayName_temp];
-		
-		_data_temp = _x select 1;
-		_poolTreeCtrl tvSetData [[_mainBranchIndex,_index_temp],_data_temp];
-		
-		_class_temp = _x select 2;
-		_poolTreeCtrl tvSetTooltip [[_mainBranchIndex,_index_temp],_class_temp];
+    private _snapshot = +(missionNamespace getVariable ["ASX_poolSnapshot", []]);
 
-		_value_temp = _x select 3;
-		_poolTreeCtrl tvSetValue [[_mainBranchIndex,_index_temp],_value_temp];
-	};
+    if (_firstRefresh || {!(_snapshot isEqualTo _lastSnapshot)}) then {
 
-	tvExpandAll _poolTreeCtrl;
-};
+        isNil {
 
-// populate list with what's current when the dialog is openned
-// populate both supports and build items
-{
-	if !(_x isEqualTo []) then {
-		[_x,_forEachIndex] call _fn_populateList;
-	};
-} forEach [BLWK_SHOP_BUILD_POOL_GVAR,BLWK_SHOP_SUPP_POOL_GVAR];
+            // =============================================================
+            // PRESERVE CURRENT SELECTION
+            // =============================================================
 
+            private _selectedPath = tvCurSel _tree;
+            private _selectedID = "";
 
+            if (count _selectedPath isEqualTo 2) then {
+                _selectedID = _tree tvData _selectedPath;
+            };
 
-// for adjusting to changes in global array
-private _fn_adjustTree = {
-	params ["_displayedArray","_globalVar","_branchNumber","_treeCtrl"];
+            private _newSelection = [];
 
-	private _globalArray = missionNamespace getVariable _globalVar;
-	
-	// delete all entries if global is empty
-	if (_globalArray isEqualTo []) exitWith {
-		private _countOfEntries = _treeCtrl tvCount [_branchNumber];
-		if (_countOfEntries > 0) then {
-			for "_i" from 1 to _countOfEntries do {
-				_treeCtrl tvDelete [_branchNumber,0];
-			};
-		};
-	};
+            // =============================================================
+            // REBUILD TREE CATEGORIES
+            // =============================================================
 
-	private _countOfDisplayed = count _displayedArray - 1; // want index numbers - 1
-	private _countOfCurrent = count _globalArray - 1; // 0
+            tvClear _tree;
 
-	{	
-		// faster means of checking to see if the select will result in a nil value
-		// didn't want to double by using isNil {_supportPool_displayed select _forEachIndex} 
-		if (_countOfDisplayed >= _forEachIndex) then { // if index is below, just change entries
+            private _buildRoot = _tree tvAdd [[], "Objects"];
+            private _supportRoot = _tree tvAdd [[], "Supports"];
 
-			private _comparedIndex = _displayedArray select _forEachIndex;
-			// check if entry needs to be changed
-			if !(_comparedIndex isEqualTo _x) then {
-				_treeCtrl tvSetText [[_branchNumber,_forEachIndex],_x select 0]; // update entry display name
-				_treeCtrl tvSetData [[_branchNumber,_forEachIndex],_x select 1]; // update data
-				_treeCtrl tvSetTooltip [[_branchNumber,_forEachIndex],_x select 2]; // data array shown
-				_treeCtrl tvSetValue [[_branchNumber,_forEachIndex],_x select 3]; // value to sell back
-			};
+            _tree tvSetData [[_buildRoot], "BUILD"];
+            _tree tvSetData [[_supportRoot], "SUPPORT"];
 
-		} else { // if there are more entries now, just add
-			private _path = _treeCtrl tvAdd [[_branchNumber],_x select 0];
-			_treeCtrl tvSetData [[_branchNumber,_path],_x select 1];
-			_treeCtrl tvSetTooltip [[_branchNumber,_path],_x select 2]; 
-			_treeCtrl tvSetValue [[_branchNumber,_path],_x select 3];
-		};
+            // =============================================================
+            // POPULATE COMMUNITY POOL
+            // =============================================================
 
-	} forEach _globalArray;
+            {
+                _x params [
+                    "_entryID",
+                    "_itemType",
+                    "_itemClass",
+                    "_displayName",
+                    "_price"
+                ];
 
-	// delete overflow indexes that are no longer accurate
-	if (_countOfDisplayed > _countOfCurrent) then {
-		private _indexToDelete = _countOfCurrent + 1;
-		for "_i" from _countOfCurrent to _countOfDisplayed do {
-			// deleting the same index because the tree will move down with each deletetion
-			_treeCtrl tvDelete [_branchNumber,_indexToDelete];
-		};
-	};
+                private _root = switch (_itemType) do {
+                    case "BUILD": {_buildRoot};
+                    case "SUPPORT": {_supportRoot};
+                    default {-1};
+                };
 
-	tvExpandAll _treeCtrl;
+                if (_root >= 0) then {
 
-	_globalArray
-};
+                    private _text = format ["%1 - %2", _price, _displayName];
+                    private _row = _tree tvAdd [[_root], _text];
+                    private _path = [_root, _row];
 
-private _objectPool_displayed = +BLWK_SHOP_BUILD_POOL_GVAR;
-private _supportPool_displayed = +BLWK_SHOP_SUPP_POOL_GVAR;
+                    _tree tvSetData [_path, _entryID];
+                    _tree tvSetTooltip [_path, _itemClass];
+                    _tree tvSetValue [_path, _price];
 
-while {sleep 0.5; !(isNull _shopDisplay)} do {
+                    if (_entryID isEqualTo _selectedID) then {
+                        _newSelection = _path;
+                    };
+                };
 
-	// object pool check
-	if !(_objectPool_displayed isEqualTo BLWK_SHOP_BUILD_POOL_GVAR) then {
-		[_objectPool_displayed,TO_STRING(BLWK_SHOP_BUILD_POOL_GVAR),0,_poolTreeCtrl] call _fn_adjustTree;		
-		_objectPool_displayed = +BLWK_SHOP_BUILD_POOL_GVAR;
-	};
+            } forEach _snapshot;
 
-	// support pool check
-	if !(_supportPool_displayed isEqualTo BLWK_SHOP_SUPP_POOL_GVAR) then {		
-		[_supportPool_displayed,TO_STRING(BLWK_SHOP_SUPP_POOL_GVAR),1,_poolTreeCtrl] call _fn_adjustTree;
-		_supportPool_displayed = +BLWK_SHOP_SUPP_POOL_GVAR;
-	};
+            // =============================================================
+            // RESTORE SELECTION
+            // =============================================================
 
+            tvExpandAll _tree;
+
+            if !(_newSelection isEqualTo []) then {
+                _tree tvSetCurSel _newSelection;
+            } else {
+                if (count _selectedPath > 0) then {
+                    private _root = _selectedPath select 0;
+
+                    if (_root in [_buildRoot, _supportRoot]) then {
+                        _tree tvSetCurSel [_root];
+                    };
+                };
+            };
+        };
+
+        _lastSnapshot = _snapshot;
+        _firstRefresh = false;
+    };
+
+    sleep 0.5;
 };

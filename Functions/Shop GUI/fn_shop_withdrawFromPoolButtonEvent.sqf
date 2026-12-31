@@ -21,51 +21,53 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+	Modified by: comradecheese
 ---------------------------------------------------------------------------- */
-#define BUILD_TREE 0
-#define SUPPORT_TREE 1
-disableSerialization;
+#include "..\..\Headers\descriptionEXT\GUI\shopGUICommonDefines.hpp"
 
+disableSerialization;
 params ["_control"];
 
-// get currently selected
+// =============================================================
+// VALIDATE SELECTION
+// =============================================================
+
 private _display = ctrlParent _control;
-private _poolTreeCtrl = _display displayCtrl BLWK_SHOP_POOL_TREE_IDC;
-private _selectedTreePath = tvCurSel _poolTreeCtrl;
+private _tree = _display displayCtrl BLWK_SHOP_POOL_TREE_IDC;
+private _selectedPath = tvCurSel _tree;
 
-if (count _selectedTreePath < 2) exitWith {
-	["You need a valid entry selected"] call KISKA_fnc_errorNotification;
+if (count _selectedPath != 2) exitWith {
+    ["You do not have a valid selection made"] call KISKA_fnc_errorNotification;
+    false
 };
 
-// get which global pool to change
-private _indexInTree = _selectedTreePath select 1;
+// =============================================================
+// IDENTIFY POOL ENTRY
+// =============================================================
 
-private _treeCategory = _selectedTreePath select 0;
-switch (_treeCategory) do {
+private _categoryPath = [_selectedPath select 0];
+private _itemType = _tree tvData _categoryPath;
+private _entryID = _tree tvData _selectedPath;
 
-	case BUILD_TREE: {
+if !(_itemType in ["BUILD", "SUPPORT"]) exitWith {false};
+if (_entryID isEqualTo "") exitWith {false};
 
-		if !(isNil "BLWK_heldObject") exitWith {
-			["You can't hold two objects at once"] call KISKA_fnc_errorNotification;
-		};
+// =============================================================
+// LOCAL DELIVERY CHECKS
+// =============================================================
 
-		[TO_STRING(BLWK_SHOP_BUILD_POOL_GVAR),_indexInTree] remoteExecCall ["KISKA_fnc_deleteAtArray",BLWK_allClientsTargetId,true];
-
-		closeDialog 2;
-		private _itemClass = _poolTreeCtrl tvData _selectedTreePath;
-		[_itemClass,true] spawn BLWK_fnc_purchaseObject;
-	};
-
-	case SUPPORT_TREE: {
-
-		if (count (player getVariable ["BIS_fnc_addCommMenuItem_menu",[]]) isEqualTo 10) exitWith {
-			["You already have the max supports possible"] call KISKA_fnc_errorNotification;
-		};
-
-		[TO_STRING(BLWK_SHOP_SUPP_POOL_GVAR),_indexInTree] remoteExecCall ["KISKA_fnc_deleteAtArray",BLWK_allClientsTargetId,true];
-
-		private _indexInPurchaseArray = ([_poolTreeCtrl tvData _selectedTreePath] call BIS_fnc_parseNumberSafe) select 0;
-		[_indexInPurchaseArray,true] call BLWK_fnc_purchaseSupport;
-	};
-
+if (_itemType isEqualTo "BUILD" && {!(isNil "BLWK_heldObject")}) exitWith {
+    ["You are already holding an object"] call KISKA_fnc_errorNotification;
+    false
 };
+
+if (_itemType isEqualTo "SUPPORT" && {count (player getVariable ["BIS_fnc_addCommMenuItem_menu", []]) >= 10}) exitWith {
+    ["Your support menu is full"] call KISKA_fnc_errorNotification;
+    false
+};
+
+// =============================================================
+// SUBMIT WITHDRAWAL
+// =============================================================
+
+["WITHDRAW", _itemType, _entryID] call ASX_fnc_submitPoolAction;

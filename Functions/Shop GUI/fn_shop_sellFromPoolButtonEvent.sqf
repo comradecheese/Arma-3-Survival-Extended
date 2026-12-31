@@ -21,33 +21,39 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+	Modified by: comradecheese
 ---------------------------------------------------------------------------- */
-#define BUILD_TREE 0
-#define SUPPORT_TREE 1
-disableSerialization;
+#include "..\..\Headers\descriptionEXT\GUI\shopGUICommonDefines.hpp"
 
+disableSerialization;
 params ["_control"];
 
-// get currently selected
+// =============================================================
+// VALIDATE SELECTION
+// =============================================================
+
 private _display = ctrlParent _control;
-private _poolTreeCtrl = _display displayCtrl BLWK_SHOP_POOL_TREE_IDC;
-private _selectedTreePath = tvCurSel _poolTreeCtrl;
+private _tree = _display displayCtrl BLWK_SHOP_POOL_TREE_IDC;
+private _selectedPath = tvCurSel _tree;
 
-if (count _selectedTreePath < 2) exitWith { // if a category or nothing selected
-	["You need a valid entry selected"] call KISKA_fnc_errorNotification;
+if (count _selectedPath != 2) exitWith {
+    ["You do not have a valid selection made"] call KISKA_fnc_errorNotification;
+    false
 };
 
-// get which global pool to change
-private _value = _poolTreeCtrl tvValue _selectedTreePath;
-private _treeCategory = _selectedTreePath select 0;
-private _indexInPoolArray = _selectedTreePath select 1;
-switch (_treeCategory) do {
-	case BUILD_TREE: {
-		[TO_STRING(BLWK_SHOP_BUILD_POOL_GVAR),_indexInPoolArray] remoteExecCall ["KISKA_fnc_deleteAtArray",BLWK_allClientsTargetId,true];
-	};
-	case SUPPORT_TREE: {
-		[TO_STRING(BLWK_SHOP_SUPP_POOL_GVAR),_indexInPoolArray] remoteExecCall ["KISKA_fnc_deleteAtArray",BLWK_allClientsTargetId,true];
-	};
-};
+// =============================================================
+// IDENTIFY POOL ENTRY
+// =============================================================
 
-[_value] call BLWK_fnc_addPoints;
+private _categoryPath = [_selectedPath select 0];
+private _itemType = _tree tvData _categoryPath;
+private _entryID = _tree tvData _selectedPath;
+
+if !(_itemType in ["BUILD", "SUPPORT"]) exitWith {false};
+if (_entryID isEqualTo "") exitWith {false};
+
+// =============================================================
+// SUBMIT SALE
+// =============================================================
+
+["SELL", _itemType, _entryID] call ASX_fnc_submitPoolAction;
