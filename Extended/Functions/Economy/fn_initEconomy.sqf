@@ -59,6 +59,8 @@ localNamespace setVariable ["ASX_poolReservations", createHashMap];
 
 localNamespace setVariable ["ASX_poolWithdrawalResults", createHashMap];
 
+localNamespace setVariable ["ASX_orphanedPoolReservations", createHashMap];
+
 // =============================================================
 // ITEM RECLAIMERS
 // =============================================================
@@ -83,6 +85,15 @@ localNamespace setVariable ["ASX_servicePurchaseReceipts", createHashMap];
 
 localNamespace setVariable ["ASX_pendingBoxSpin", []];
 
+localNamespace setVariable ["ASX_pendingWeaponBoxDeliveries", createHashMap];
+
+localNamespace setVariable [
+    "ASX_completeWeaponBoxDelivery",
+    compileFinal (preprocessFileLineNumbers "Extended\Functions\Economy\fn_completeWeaponBoxDelivery.sqf")
+];
+
+localNamespace setVariable ["ASX_activeBoxSpinKey", ""];
+
 // =============================================================
 // LOOT REWARDS
 // =============================================================
@@ -96,6 +107,70 @@ localNamespace setVariable ["ASX_nextLootRewardID", 0];
 // =============================================================
 
 localNamespace setVariable ["ASX_nextCivilianPenaltyID", 0];
+
+// =============================================================
+// TRANSACTION JOURNAL
+// =============================================================
+
+localNamespace setVariable ["ASX_transactionHistory", []];
+
+localNamespace setVariable ["ASX_nextTransactionID", 0];
+
+localNamespace setVariable ["ASX_transactionHistoryLimit", 4096];
+
+localNamespace setVariable [
+    "ASX_appendTransaction",
+    compileFinal (preprocessFileLineNumbers "Extended\Functions\Economy\fn_appendTransaction.sqf")
+];
+
+// =============================================================
+// PLAYER DISCONNECTION
+// =============================================================
+
+addMissionEventHandler ["PlayerDisconnected", {
+
+    params ["_id", "_uid", "_name", "_jip", "_owner"];
+
+    if (_uid isEqualTo "") exitWith {};
+
+    private _reservations = localNamespace getVariable "ASX_poolReservations";
+
+    private _orphaned = localNamespace getVariable "ASX_orphanedPoolReservations";
+
+    private _prefix = format ["%1:", _uid];
+
+    {
+        private _transactionKey = _x;
+
+        if ((_transactionKey find _prefix) isEqualTo 0) then {
+
+            if !(_transactionKey in _orphaned) then {
+
+                private _entry = _reservations get _transactionKey;
+
+                private _requestID = _transactionKey select [count _prefix];
+
+                _orphaned set [
+                    _transactionKey,
+                    [_uid, _entry select 0, serverTime]
+                ];
+
+                [
+                    _uid,
+                    "POOL_DELIVERY",
+                    _requestID,
+                    "UNCONFIRMED",
+                    0,
+                    0,
+                    "Player disconnected during pool delivery."
+                ] call (localNamespace getVariable "ASX_appendTransaction");
+
+                [format ["Orphaned pool reservation: %1 | Player: %2.", _transactionKey, _name], "WARN", "ECONOMY"] call ASX_fnc_log;
+            };
+        };
+
+    } forEach (keys _reservations);
+}];
 
 // =============================================================
 // INITIALISATION COMPLETE

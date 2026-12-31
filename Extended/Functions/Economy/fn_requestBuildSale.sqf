@@ -254,6 +254,16 @@ if (!_reclaimSuccessful) exitWith {
 
             _account set ["totalEarned", (_account get "totalEarned") + _salePrice];
 
+            [
+                _uid,
+                "BUILD_SALE",
+                str _saleID,
+                "COMMITTED",
+                _salePrice,
+                0,
+                _className
+            ] call (localNamespace getVariable "ASX_appendTransaction");
+
             private _communityPoints = localNamespace getVariable ["ASX_communityPoints", 0];
 
             if (!isNull _unit && {owner _unit isEqualTo _sender} && {getPlayerUID _unit isEqualTo _uid}) then {

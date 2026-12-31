@@ -32,7 +32,8 @@ params [
     ["_unit", objNull, [objNull]],
     ["_service", "", [""]],
     ["_quote", -1, [123]],
-    ["_requestID", "", [""]]
+    ["_requestID", "", [""]],
+    ["_recoveryOnly", false, [true]]
 ];
 
 if (isNull _unit || {!isPlayer _unit}) exitWith {false};
@@ -57,6 +58,8 @@ if (_uid isEqualTo "") exitWith {false};
 
 private _receipts = localNamespace getVariable "ASX_servicePurchaseReceipts";
 
+private _pendingDeliveries = localNamespace getVariable "ASX_pendingWeaponBoxDeliveries";
+
 private _transactionKey = format ["%1:%2", _uid, _requestID];
 
 private _receipt = _receipts getOrDefault [_transactionKey, []];
@@ -65,9 +68,46 @@ if !(_receipt isEqualTo []) exitWith {
 
     if !((_receipt select [0, 3]) isEqualTo [_service, _quote, _requestID]) exitWith {false};
 
+    // Payment accepted, but delivery is still pending
+    if (_transactionKey in _pendingDeliveries) exitWith {true};
+
+    // Return the final transaction result
     _receipt remoteExecCall ["ASX_fnc_receiveServicePurchase", _sender];
 
     _receipt select 3
+};
+
+// =============================================================
+// CANCEL UNPROCESSED RECOVERY REQUEST
+// =============================================================
+
+if (_recoveryOnly) exitWith {
+
+    private _message = "Original service purchase was not processed. Payment cancelled.";
+
+    private _receipt = [
+        _service,
+        _quote,
+        _requestID,
+        false,
+        _message
+    ];
+
+    _receipts set [_transactionKey, _receipt];
+
+    [
+        _uid,
+        format ["SERVICE_%1", _service],
+        _requestID,
+        "CANCELLED",
+        0,
+        0,
+        _message
+    ] call (localNamespace getVariable "ASX_appendTransaction");
+
+    _receipt remoteExecCall ["ASX_fnc_receiveServicePurchase", _sender];
+
+    false
 };
 
 // =============================================================
@@ -184,13 +224,76 @@ _receipt = [_service, _quote, _requestID, _success, _message];
 
 _receipts set [_transactionKey, _receipt];
 
+[
+    _uid,
+    format ["SERVICE_%1", _service],
+    _requestID,
+    if (_success) then {"DEBITED"} else {"REJECTED"},
+    if (_success) then {-_price} else {0},
+    0,
+    _message
+] call (localNamespace getVariable "ASX_appendTransaction");
+
 // =============================================================
 // EXECUTE WEAPON BOX SERVICE
 // =============================================================
 
 if (_success && {_service isEqualTo "WEAPON_BOX"}) then {
 
-    [_serviceObject, _transactionKey] spawn BLWK_fnc_spinRandomWeaponBox;
+    _pendingDeliveries set [
+        _transactionKey,
+        [_uid, _requestID, _price, _unit]
+    ];
+
+    localNamespace setVariable ["ASX_activeBoxSpinKey", _transactionKey];
+
+    private _script = [_serviceObject, _transactionKey] spawn BLWK_fnc_spinRandomWeaponBox;
+
+    // =============================================================
+    // MONITOR DELIVERY EXECUTION
+    // =============================================================
+
+    [_script, _transactionKey] spawn {
+
+        params ["_script", "_transactionKey"];
+
+        waitUntil {
+
+            sleep 0.5;
+
+            scriptDone _script
+        };
+
+        isNil {
+
+            private _pendingDeliveries = localNamespace getVariable "ASX_pendingWeaponBoxDeliveries";
+
+            if (_transactionKey in _pendingDeliveries) then {
+
+                [
+                    _transactionKey,
+                    "UNCONFIRMED",
+                    "Weapon box execution ended without a confirmed result."
+                ] call (localNamespace getVariable "ASX_completeWeaponBoxDelivery");
+
+                [format ["Weapon box transaction %1 ended unexpectedly.", _transactionKey], "WARN", "ECONOMY"] call ASX_fnc_log;
+            };
+
+            // Only release the weapon box if this transaction
+            // still owns the active spin
+
+            private _activeKey = localNamespace getVariable ["ASX_activeBoxSpinKey", ""];
+
+            if (_activeKey isEqualTo _transactionKey) then {
+
+                localNamespace setVariable ["ASX_pendingBoxSpin", []];
+
+                localNamespace setVariable ["ASX_activeBoxSpinKey", ""];
+
+                missionNamespace setVariable ["BLWK_randomWeaponBoxInUse", false, true];
+            };
+        };
+    };
 };
 
 // =============================================================
@@ -208,7 +311,10 @@ if (_uid in _accounts) then {
 // RETURN RECEIPT
 // =============================================================
 
-_receipt remoteExecCall ["ASX_fnc_receiveServicePurchase", _sender];
+if !(_transactionKey in _pendingDeliveries) then {
+
+    _receipt remoteExecCall ["ASX_fnc_receiveServicePurchase", _sender];
+};
 
 // =============================================================
 // LOG TRANSACTION

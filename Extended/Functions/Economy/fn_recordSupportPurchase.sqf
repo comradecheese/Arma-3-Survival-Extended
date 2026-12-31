@@ -133,6 +133,16 @@ _account set ["totalSpent", (_account get "totalSpent") + _price];
 
 _processed set [_transactionKey, "RECORDED"];
 
+[
+    _uid,
+    "SUPPORT_PURCHASE",
+    _purchaseID,
+    "COMMITTED",
+    -_price,
+    0,
+    _itemClass
+] call (localNamespace getVariable "ASX_appendTransaction");
+
 // =============================================================
 // SYNCHRONISE BALANCE
 // =============================================================

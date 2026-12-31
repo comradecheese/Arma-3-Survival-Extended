@@ -73,6 +73,15 @@ private _receipts = localNamespace getVariable "ASX_poolActionReceipts";
 
 private _transactionKey = format ["%1:%2", _uid, _requestID];
 
+private _orphaned = localNamespace getVariable "ASX_orphanedPoolReservations";
+
+if (_transactionKey in _orphaned) exitWith {
+
+    [format ["Pool delivery replay rejected: orphaned reservation %1.", _transactionKey], "WARN", "ECONOMY"] call ASX_fnc_log;
+
+    false
+};
+
 private _receipt = _receipts getOrDefault [_transactionKey, []];
 
 // =============================================================
@@ -257,6 +266,40 @@ if (_receipt isEqualTo []) then {
     ];
 
     _receipts set [_transactionKey, _receipt];
+
+    private _personalDelta = 0;
+
+    private _status = "REJECTED";
+
+    if (_success) then {
+
+        _status = "COMMITTED";
+
+        switch (_action) do {
+
+            case "BUY": {
+                _personalDelta = -_quote;
+            };
+
+            case "SELL": {
+                _personalDelta = _quote;
+            };
+
+            case "WITHDRAW": {
+                _status = "RESERVED";
+            };
+        };
+    };
+
+    [
+        _uid,
+        format ["POOL_%1", _action],
+        _requestID,
+        _status,
+        _personalDelta,
+        0,
+        _message
+    ] call (localNamespace getVariable "ASX_appendTransaction");
 
     // =============================================================
     // SYNCHRONISE POOL

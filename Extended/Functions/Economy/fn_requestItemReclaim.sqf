@@ -215,6 +215,16 @@ localNamespace setVariable ["ASX_communityPoints", _communityPoints];
 
 missionNamespace setVariable ["BLWK_communityKillPoints", _legacyCommunityPoints, true];
 
+[
+    getPlayerUID _unit,
+    "ITEM_RECLAIM",
+    netId _object,
+    "COMMITTED",
+    0,
+    _totalPoints,
+    format ["Reclaimed %1 items", _totalItems]
+] call (localNamespace getVariable "ASX_appendTransaction");
+
 // =============================================================
 // SYNCHRONISE CLIENTS
 // =============================================================

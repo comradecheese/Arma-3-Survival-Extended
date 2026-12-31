@@ -121,6 +121,16 @@ _account set ["balance", _newBalance];
 
 _account set ["totalEarned", (_account get "totalEarned") + _amount];
 
+[
+    _uid,
+    _rewardType,
+    str _rewardID,
+    "COMMITTED",
+    _amount,
+    0,
+    typeOf _object
+] call (localNamespace getVariable "ASX_appendTransaction");
+
 // =============================================================
 // PROCESS LOOT-SPECIFIC EVENTS
 // =============================================================

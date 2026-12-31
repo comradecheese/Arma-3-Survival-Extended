@@ -51,6 +51,26 @@ private _uid = getPlayerUID _unit;
 if (_uid isEqualTo "") exitWith {false};
 
 // =============================================================
+// CHECK PENDING SERVICE DELIVERIES
+// =============================================================
+
+private _pendingDeliveries = localNamespace getVariable "ASX_pendingWeaponBoxDeliveries";
+
+private _pendingKeys = keys _pendingDeliveries;
+
+private _pendingIndex = _pendingKeys findIf {
+
+    ((_pendingDeliveries get _x) select 0) isEqualTo _uid
+};
+
+if (_pendingIndex >= 0) exitWith {
+
+    [format ["Account synchronisation delayed for %1: pending service delivery.", _uid], "DEBUG", "ECONOMY"] call ASX_fnc_log;
+
+    false
+};
+
+// =============================================================
 // RETRIEVE ACCOUNT MANAGER
 // =============================================================
 
@@ -85,6 +105,6 @@ private _account = _accounts get _uid;
 private _personalPoints = _account get "balance";
 private _communityPoints = localNamespace getVariable ["ASX_communityPoints", 0];
 
-[_personalPoints, _communityPoints] remoteExecCall ["ASX_fnc_receiveBalances", _sender];
+[_personalPoints, _communityPoints, true] remoteExecCall ["ASX_fnc_receiveBalances", _sender];
 
 true

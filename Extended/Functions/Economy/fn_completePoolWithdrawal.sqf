@@ -105,6 +105,19 @@ if (_reservedID != _entryID) exitWith {false};
 if (!_delivered && {!isNull _object}) exitWith {false};
 
 // =============================================================
+// CHECK ORPHANED RESERVATION
+// =============================================================
+
+private _orphaned = localNamespace getVariable "ASX_orphanedPoolReservations";
+
+if ((_transactionKey in _orphaned) && {!_delivered}) exitWith {
+
+    [format ["Automatic restoration rejected for orphaned reservation %1.", _transactionKey], "WARN", "ECONOMY"] call ASX_fnc_log;
+
+    false
+};
+
+// =============================================================
 // VALIDATE DELIVERED CONSTRUCTION OBJECT
 // =============================================================
 
@@ -179,6 +192,16 @@ private _result = [
 ];
 
 _results set [_transactionKey, _result];
+
+[
+    _uid,
+    "POOL_DELIVERY",
+    _requestID,
+    if (_delivered) then {"DELIVERED"} else {"RESTORED"},
+    0,
+    0,
+    _entryID
+] call (localNamespace getVariable "ASX_appendTransaction");
 
 // =============================================================
 // SEND CONFIRMATION

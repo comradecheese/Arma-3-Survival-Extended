@@ -138,6 +138,16 @@ _object setVariable ["ASX_buildPurchaseProcessed", true];
 
 _object setVariable ["ASX_buildPurchaseDebited", true];
 
+[
+    _uid,
+    "BUILD_PURCHASE",
+    netId _object,
+    "COMMITTED",
+    -_price,
+    0,
+    _className
+] call (localNamespace getVariable "ASX_appendTransaction");
+
 // =============================================================
 // SYNCHRONISE BALANCE
 // =============================================================

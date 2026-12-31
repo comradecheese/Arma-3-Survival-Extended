@@ -22,7 +22,7 @@ Examples:
 
 Author(s):
 	Hilltop(Willtop) & omNomios,
-	Modified by: Ansible2 // Cipher
+	Modified by: Ansible2 // Cipher // comradecheese
 ---------------------------------------------------------------------------- */
 // CIPHER COMMENT: might be worth just passing the box as an arguement instead
 //  of using the global var synced over the network. It would already be available in the
@@ -63,67 +63,174 @@ if (!_authorised) exitWith {
     ["Unauthorised weapon box spin rejected.", "WARN", "ECONOMY"] call ASX_fnc_log;
 };
 
-if (isNull _box) exitWith {
+// =============================================================
+// VALIDATE SERVICE AVAILABILITY
+// =============================================================
+
+private _refund = {
+
+    params ["_message"];
+
+    [
+        _transactionKey,
+        "REFUNDED",
+        _message
+    ] call (localNamespace getVariable "ASX_completeWeaponBoxDelivery");
+
     missionNamespace setVariable ["BLWK_randomWeaponBoxInUse", false, true];
 };
 
-// create weapon holder
-private _boxPosition = getPosATL _box;
-private _weaponHolder = createVehicle ["GroundWeaponHolder_scripted", _boxPosition, [], 0, "can_collide"];
+if (isNull _box || {!alive _box}) exitWith {
 
-// so that people can't take a weapon while animation plays
+    ["Weapon box unavailable. Payment refunded."] call _refund;
+};
+
+private _possibleWeapons = (missionNamespace getVariable ["BLWK_loot_weaponClasses", []]) select {
+
+    (_x isEqualType "") && {isClass (configFile >> "CfgWeapons" >> _x)}
+};
+
+if (_possibleWeapons isEqualTo []) exitWith {
+
+    ["No weapons available. Payment refunded."] call _refund;
+};
+
+// =============================================================
+// CREATE WEAPON HOLDER
+// =============================================================
+
+private _boxPosition = getPosATL _box;
+
+private _boxDirection = vectorDir _box;
+
+private _boxUp = vectorUp _box;
+
+private _weaponHolder = createVehicle [
+    "GroundWeaponHolder_scripted",
+    _boxPosition,
+    [],
+    0,
+    "CAN_COLLIDE"
+];
+
+if (isNull _weaponHolder) exitWith {
+
+    ["Weapon holder creation failed. Payment refunded."] call _refund;
+};
+
 _weaponHolder enableSimulationGlobal false;
 
+// =============================================================
+// ANIMATE WEAPON BOX
+// =============================================================
 
-// animate up
-private _boxPosition_X = _boxPosition select 0;
-private _boxPosition_Y = _boxPosition select 1;
-private _increment = 1/NUMBER_OF_FRAMES;
-private ["_tempWeapon","_weaponHolderPosition"];
-private _possibleWeapons = BLWK_loot_weaponClasses;
+private _increment = 1 / NUMBER_OF_FRAMES;
+
+private _delivered = false;
+
 for "_i" from 1 to NUMBER_OF_FRAMES do {
-	_tempWeapon = selectRandom _possibleWeapons;
-	_weaponHolder addWeaponCargoGlobal [_tempWeapon,1];
-	_weaponHolderPosition = getPosATLVisual _weaponHolder;
-	_weaponHolder setPosATL [_boxPosition_X,_boxPosition_Y,(_weaponHolderPosition select 2) + _increment];
-	//_weaponHolder setVectorDirAndUp [vectorDir BLWK_randomWeaponBox, vectorUp BLWK_randomWeaponBox];
-	
-	sleep SLEEP_TIME;
 
-	// if on last frame add the ammo for the selected weapon and allow player to grab it
-	if (_i isEqualTo NUMBER_OF_FRAMES) exitWith {  
-		private _ammoArray = getArray (configFile >> "CfgWeapons" >> _tempWeapon >> "magazines");
-  		if !(_ammoArray isEqualTo []) then {
-    		_weaponHolder addMagazineCargoGlobal [selectRandom _ammoArray, 1];
-		};
-		// enable pick up
-		_weaponHolder enableSimulationGlobal true;
-	};
+    if (isNull _weaponHolder) exitWith {};
 
-	clearWeaponCargoGlobal _weaponHolder;
+    private _tempWeapon = selectRandom _possibleWeapons;
+
+    _weaponHolder addWeaponCargoGlobal [_tempWeapon, 1];
+
+    private _weaponHolderPosition = getPosATLVisual _weaponHolder;
+
+    _weaponHolder setPosATL [
+        _boxPosition select 0,
+        _boxPosition select 1,
+        (_weaponHolderPosition select 2) + _increment
+    ];
+
+    sleep SLEEP_TIME;
+
+    if (isNull _weaponHolder) exitWith {};
+
+    if (_i isEqualTo NUMBER_OF_FRAMES) exitWith {
+
+        private _ammoArray = getArray (
+            configFile >> "CfgWeapons" >> _tempWeapon >> "magazines"
+        );
+
+        if !(_ammoArray isEqualTo []) then {
+
+            _weaponHolder addMagazineCargoGlobal [selectRandom _ammoArray, 1];
+        };
+
+        _delivered = !((weaponCargo _weaponHolder) isEqualTo []);
+
+        _weaponHolder enableSimulationGlobal true;
+    };
+
+    clearWeaponCargoGlobal _weaponHolder;
 };
+
+// =============================================================
+// FINALISE DELIVERY
+// =============================================================
+
+if (!_delivered) exitWith {
+
+    [
+        _transactionKey,
+        "UNCONFIRMED",
+        "Weapon box delivery could not be confirmed."
+    ] call (localNamespace getVariable "ASX_completeWeaponBoxDelivery");
+
+    if (!isNull _weaponHolder) then {
+
+        deleteVehicle _weaponHolder;
+    };
+
+    missionNamespace setVariable ["BLWK_randomWeaponBoxInUse", false, true];
+};
+
+[
+    _transactionKey,
+    "DELIVERED",
+    "Your random weapon is ready."
+] call (localNamespace getVariable "ASX_completeWeaponBoxDelivery");
+
+// =============================================================
+// WAIT FOR COLLECTION
+// =============================================================
 
 sleep 10;
 
-// if weapon was taken, delete the holder, else animate down
-if ((weaponCargo _weaponHolder) isEqualTo []) then {
-	deleteVehicle _weaponHolder;
-} else {
-	_weaponHolder enableSimulationGlobal false;
+if (!isNull _weaponHolder) then {
 
-	// animate down
-	for "_i" from 1 to NUMBER_OF_FRAMES do {
-		_weaponHolder setPosATL ((getPosATLVisual _weaponHolder) vectorDiff [0,0,_increment]);
-		_weaponHolder setVectorDirAndUp [vectorDir _box, vectorUp _box];
+    if ((weaponCargo _weaponHolder) isEqualTo []) then {
 
-		sleep SLEEP_TIME;
+        deleteVehicle _weaponHolder;
 
-		// if on last step
-		if (_i isEqualTo NUMBER_OF_FRAMES) exitWith {  
-			clearWeaponCargoGlobal _weaponHolder;
-			deleteVehicle _weaponHolder;
-		};
-	};
+    } else {
+
+        _weaponHolder enableSimulationGlobal false;
+
+        for "_i" from 1 to NUMBER_OF_FRAMES do {
+
+            if (isNull _weaponHolder) exitWith {};
+
+            _weaponHolder setPosATL (
+                (getPosATLVisual _weaponHolder) vectorDiff [0, 0, _increment]
+            );
+
+            _weaponHolder setVectorDirAndUp [_boxDirection, _boxUp];
+
+            sleep SLEEP_TIME;
+        };
+
+        if (!isNull _weaponHolder) then {
+
+            deleteVehicle _weaponHolder;
+        };
+    };
 };
- 
-missionNamespace setVariable ["BLWK_randomWeaponBoxInUse",false,true];
+
+// =============================================================
+// RELEASE WEAPON BOX
+// =============================================================
+
+missionNamespace setVariable ["BLWK_randomWeaponBoxInUse", false, true];

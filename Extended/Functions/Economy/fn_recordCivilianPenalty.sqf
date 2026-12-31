@@ -112,6 +112,16 @@ private _totalPenalties = _account getOrDefault ["totalPenalties", 0];
 
 _account set ["totalPenalties", _totalPenalties + _appliedPenalty];
 
+[
+    _uid,
+    "CIVILIAN_PENALTY",
+    str _penaltyID,
+    "COMMITTED",
+    -_appliedPenalty,
+    0,
+    format ["Requested penalty: %1", _requestedPenalty]
+] call (localNamespace getVariable "ASX_appendTransaction");
+
 // =============================================================
 // SYNCHRONISE CLIENT
 // =============================================================

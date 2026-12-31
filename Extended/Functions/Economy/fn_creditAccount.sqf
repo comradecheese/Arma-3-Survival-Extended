@@ -76,6 +76,16 @@ _account set ["balance", _newBalance];
 
 _account set ["totalEarned", (_account get "totalEarned") + _amount];
 
+[
+    _uid,
+    "POINT_REWARD",
+    "",
+    "COMMITTED",
+    _amount,
+    0,
+    _reason
+] call (localNamespace getVariable "ASX_appendTransaction");
+
 // =============================================================
 // SYNCHRONISE BALANCE
 // =============================================================

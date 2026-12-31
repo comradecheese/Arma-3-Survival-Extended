@@ -179,6 +179,33 @@ if (_receipt isEqualTo []) then {
 
     _receipts set [_transactionKey, _receipt];
 
+    private _personalDelta = 0;
+
+    if (_success) then {
+
+        _personalDelta = if (_direction isEqualTo "DEPOSIT") then {
+            -_amount
+        } else {
+            _amount
+        };
+    };
+
+    private _status = if (_success) then {
+        "COMMITTED"
+    } else {
+        "REJECTED"
+    };
+
+    [
+        _uid,
+        format ["COMMUNITY_%1", _direction],
+        _requestID,
+        _status,
+        _personalDelta,
+        -_personalDelta,
+        _message
+    ] call (localNamespace getVariable "ASX_appendTransaction");
+
 } else {
 
     [format ["Returning existing community transfer receipt: %1.", _requestID], "DEBUG", "ECONOMY"] call ASX_fnc_log;

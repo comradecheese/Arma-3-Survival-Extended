@@ -28,7 +28,8 @@ if (remoteExecutedOwner != 2) exitWith {false};
 
 params [
     ["_personalPoints", -1, [123]],
-    ["_communityPoints", -1, [123]]
+    ["_communityPoints", -1, [123]],
+    ["_initialSync", false, [true]]
 ];
 
 if !([_personalPoints] call ASX_fnc_isValidPointAmount) exitWith {false};
@@ -46,7 +47,14 @@ localNamespace setVariable ["ASX_clientCommunityPoints", _communityPoints];
 // ACCOUNT READY
 // =============================================================
 
-localNamespace setVariable ["ASX_accountReady", true];
+if (_initialSync && {!(localNamespace getVariable ["ASX_accountReady", false])}) then {
+
+    missionNamespace setVariable ["BLWK_playerKillPoints", _personalPoints];
+
+    localNamespace setVariable ["ASX_accountReady", true];
+
+    ["Initial economy account synchronised.", "INFO", "ECONOMY"] call ASX_fnc_log;
+};
 
 [format ["Balances synchronised. Personal: %1 | Community: %2", _personalPoints, _communityPoints], "DEBUG", "ECONOMY"] call ASX_fnc_log;
 

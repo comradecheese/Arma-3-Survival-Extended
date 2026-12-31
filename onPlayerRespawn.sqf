@@ -54,3 +54,27 @@ if (missionNamespace getVariable ["BLWK_isAircraftGunner",false]) then {
 
     [_player, true, _idOfRespawnInvincibility] call BLWK_fnc_allowDamage;
 };
+
+// =============================================================
+// RECOVER PENDING SERVICE PURCHASE
+// =============================================================
+
+private _pendingService = localNamespace getVariable ["ASX_pendingServicePurchase", []];
+
+if (count _pendingService isEqualTo 4) then {
+
+    _pendingService params [
+        "_service",
+        "_quote",
+        "_requestID",
+        "_originalUnit"
+    ];
+
+    [
+        _player,
+        _service,
+        _quote,
+        _requestID,
+        true
+    ] remoteExecCall ["ASX_fnc_requestServicePurchase", 2];
+};

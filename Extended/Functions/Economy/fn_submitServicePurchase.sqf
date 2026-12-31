@@ -37,7 +37,13 @@ if !(_pending isEqualTo []) exitWith {
 
     _pending params ["_pendingService", "_pendingQuote", "_pendingID", "_pendingUnit"];
 
-    [_pendingUnit, _pendingService, _pendingQuote, _pendingID] remoteExecCall ["ASX_fnc_requestServicePurchase", 2];
+    [
+        player,
+        _pendingService,
+        _pendingQuote,
+        _pendingID,
+        !(player isEqualTo _pendingUnit)
+    ] remoteExecCall ["ASX_fnc_requestServicePurchase", 2];
 
     ["Previous service purchase awaiting confirmation. Retrying..."] call KISKA_fnc_notification;
 
@@ -121,7 +127,16 @@ _pending params ["_pendingService", "_pendingQuote", "_requestID", "_unit"];
 
         if !((localNamespace getVariable ["ASX_pendingServicePurchase", []]) isEqualTo _request) exitWith {};
 
-        [_unit, _service, _quote, _requestID] remoteExecCall ["ASX_fnc_requestServicePurchase", 2];
+        if (!isNull player) then {
+
+        [
+            player,
+            _service,
+            _quote,
+            _requestID,
+            !(player isEqualTo _unit)
+        ] remoteExecCall ["ASX_fnc_requestServicePurchase", 2];
+};
     };
 
     if ((localNamespace getVariable ["ASX_pendingServicePurchase", []]) isEqualTo _request) then {
