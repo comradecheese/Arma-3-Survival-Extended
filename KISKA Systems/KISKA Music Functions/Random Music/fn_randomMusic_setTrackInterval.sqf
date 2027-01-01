@@ -24,6 +24,27 @@ Author(s):
 ---------------------------------------------------------------------------- */
 scriptName "KISKA_fnc_randomMusic_setTrackInterval";
 
+// =============================================================
+// VALIDATE REMOTE ADMINISTRATOR
+// =============================================================
+
+if (isMultiplayer && {isRemoteExecuted} && {
+
+    isRemoteExecutedJIP || {
+
+        remoteExecutedOwner <= 0 || {
+
+            remoteExecutedOwner != 2 && {
+
+                !isDedicated || {
+                    (admin remoteExecutedOwner) <= 0
+                }
+            }
+        }
+    }
+
+}) exitWith {false};
+
 if (!isServer) exitWith {
     ["Needs to be executed on the server, exiting...",true] call KISKA_fnc_log;
     false

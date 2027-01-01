@@ -22,64 +22,45 @@ Examples:
     (end)
 
 Author(s):
-	Ansible2 // Cipher
+	Ansible2 // Cipher // comradecheese
 ---------------------------------------------------------------------------- */
 scriptName "BLWK_fnc_reassignCurator";
 
+// =============================================================
+// VALIDATION
+// =============================================================
+
+if (!hasInterface) exitWith {};
+
+if (isRemoteExecuted) exitWith {};
+
 params [
-	["_isManual",false,[true]],
-	["_curatorObject","BLWK_zeus",[objNull,""]]
+    ["_isManual", false, [true]]
 ];
 
-
 if !(call KISKA_fnc_isAdminOrHost) exitWith {
-	if (_isManual) then {
-		["Only admins can be assigned curator"] call KISKA_fnc_errorNotification;
-	};
+
+    if (_isManual) then {
+
+        ["Only admins can be assigned curator."] call KISKA_fnc_errorNotification;
+    };
 };
 
-if (_curatorObject isEqualType "") then {
-	_curatorObject = missionNamespace getVariable [_curatorObject,objNull];
-};
+// =============================================================
+// REQUEST CURATOR ASSIGNMENT
+// =============================================================
 
-if (isNull _curatorObject) exitWith {
-	["_curatorObject isNull!",true] call KISKA_fnc_log;
-};
+if (isServer) then {
 
-private _unitWithCurator = getAssignedCuratorUnit _curatorObject;
-if (isNull _unitWithCurator) then {
-	[player,_curatorObject] remoteExecCall ["assignCurator",2];
+    [player, _isManual] spawn ASX_fnc_requestCurator;
+
 } else {
-	if (alive _unitWithCurator) then {
-		// no sense in alerting player if they are the curator still
-		if (!(_unitWithCurator isEqualTo player)) then {
-			["Another currently alive admin has the curator assigned to them already"] call KISKA_fnc_errorNotification;
 
-		} else {
-			["You are already the curator"] call KISKA_fnc_errorNotification;
+    [player, _isManual] remoteExec ["ASX_fnc_requestCurator", 2];
 
-		};
+};
 
-	} else {
-		[_unitWithCurator,_isManual,_curatorObject] spawn {
-			params ["_unitWithCurator","_isManual","_curatorObject"];
-			[_curatorObject] remoteExec ["unAssignCurator",2];
+if (_isManual) then {
 
-			// wait till curator doesn't have a unit to give it the player
-			waitUntil {
-				if !(isNull (getAssignedCuratorUnit _curatorObject)) exitWith {
-					[player,_curatorObject] remoteExecCall ["assignCurator",2];
-					if (_isManual) then {
-						["You are now the curator"] call KISKA_fnc_notification;
-					};
-					true
-				};
-
-				[_curatorObject] remoteExec ["unAssignCurator",2];
-
-				sleep 2;
-				false
-			};
-		};
-	};
+    ["Curator assignment requested."] call KISKA_fnc_notification;
 };

@@ -30,6 +30,10 @@ if (!canSuspend) exitWith {
 	[] spawn BLWK_fnc_createDroneWave;
 };
 
+if (!isServer) exitWith {};
+
+if (isRemoteExecuted) exitWith {};
+
 missionNamespace setVariable ["BLWK_allDronesCreated",false,[0,2] select isMultiplayer];
 
 private [
@@ -105,17 +109,9 @@ for "_i" from 1 to DRONE_NUMBER do {
 	_drone_temp addEventHandler ["HIT", {
 		params ["_unitKilled", "", "", "_instigator"];
 
-		if (isPlayer _instigator) then {
+		if (!isNull _instigator && {isPlayer _instigator}) then {
 
-			// ASX economy reward
 			[_unitKilled, _instigator, "DRONE_KILL"] call ASX_fnc_recordCombatReward;
-
-			// Original BLWK reward and hit marker
-			private _points = [_unitKilled] call BLWK_fnc_getPointsForKill;
-
-			[_points] remoteExecCall ["BLWK_fnc_addPoints", _instigator];
-
-			[_unitKilled, _points, true] remoteExecCall ["BLWK_fnc_createHitMarker", _instigator];
 		};
 
 		private _explosion = "DemoCharge_Remote_Ammo_Scripted" createVehicle (getPosATLVisual _unitKilled);

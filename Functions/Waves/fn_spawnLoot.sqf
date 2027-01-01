@@ -19,7 +19,7 @@ Examples:
 
 Author(s):
 	Hilltop(Willtop) & omNomios,
-	Modified by: Ansible2 // Cipher
+	Modified by: Ansible2 // Cipher // comradecheese
 ---------------------------------------------------------------------------- */
 #define RANDOM_WEAPON_BOX_CLASS "Land_WoodenBox_F"
 #define SUPPORT_SATT_CLASS "Land_SatelliteAntenna_01_F"
@@ -210,6 +210,9 @@ if !(missionNamespace getVariable ["BLWK_randomWeaponBoxFound",false]) then {
 	};
 
 	BLWK_randomWeaponBox = createVehicle [RANDOM_WEAPON_BOX_CLASS, ASLToATL (selectRandom _sortedPositions), [], 4, "NONE"];
+	private _registeredObjects = localNamespace getVariable ["ASX_transferableBuildObjects", []];
+	_registeredObjects pushBackUnique BLWK_randomWeaponBox;
+	localNamespace setVariable ["ASX_transferableBuildObjects", _registeredObjects];
 	BLWK_randomWeaponBox allowDamage false;
 	publicVariable "BLWK_randomWeaponBox";
 	_addToZeusArray pushBack BLWK_randomWeaponBox;

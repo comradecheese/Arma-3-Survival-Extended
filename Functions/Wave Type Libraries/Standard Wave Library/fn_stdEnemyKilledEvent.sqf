@@ -31,15 +31,6 @@ Author(s):
 ---------------------------------------------------------------------------- */
 params ["_killedUnit", "_killer", "_instigator", "_useEffects"];
 
-if (!(isNull _instigator) && {isPlayer _instigator}) then {
-
-    // ASX economy reward
-    [_killedUnit, _instigator, "INFANTRY_KILL"] call ASX_fnc_recordCombatReward;
-
-    // Original BLWK reward and hit marker
-    [_killedUnit] remoteExecCall ["BLWK_fnc_handleKillEventPlayer", _instigator];
-};
-
 // spawn the next in queue
 if (clientOwner isEqualTo BLWK_theAIHandlerOwnerID) then {
 	// if the spawn queue is not empty

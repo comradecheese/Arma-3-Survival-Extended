@@ -22,6 +22,35 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+	Modified by: comradecheese
 ---------------------------------------------------------------------------- */
-call BLWK_fnc_createStdWaveInfantry;
+scriptName "BLWK_fnc_handleDroneWave";
+
+if (!isServer) exitWith {};
+
+if (isRemoteExecuted) exitWith {};
+
+// =============================================================
+// INITIALISE DRONE WAVE
+// =============================================================
+
+missionNamespace setVariable ["BLWK_allDronesCreated", false];
+
+// =============================================================
+// SPAWN STANDARD INFANTRY
+// =============================================================
+
+if (BLWK_theAIHandlerOwnerID isEqualTo 2) then {
+
+    call BLWK_fnc_createStdWaveInfantry;
+
+} else {
+
+    [] remoteExec ["BLWK_fnc_createStdWaveInfantry", BLWK_theAIHandlerOwnerID];
+};
+
+// =============================================================
+// SPAWN SERVER-LOCAL DRONES
+// =============================================================
+
 [] spawn BLWK_fnc_createDroneWave;

@@ -26,6 +26,10 @@ Author:
 ---------------------------------------------------------------------------- */
 scriptName "KISKA_fnc_paramsMenu_paramChanged";
 
+if (isMultiplayer && {isRemoteExecuted} && {
+    remoteExecutedOwner != 2
+}) exitWith {};
+
 params [
     ["_paramSerial",-1,[123]],
     ["_newValue",-1,[123,"",true]],

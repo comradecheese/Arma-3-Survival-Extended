@@ -113,6 +113,12 @@ if (_free || {_price isEqualTo 0}) exitWith {
 
     _object setVariable ["ASX_buildPurchaseProcessed", true];
 
+    private _registeredObjects = localNamespace getVariable ["ASX_transferableBuildObjects", []];
+
+    _registeredObjects pushBackUnique _object;
+
+    localNamespace setVariable ["ASX_transferableBuildObjects", _registeredObjects];
+
     _object setVariable ["ASX_buildPurchaseDebited", false];
 
     true
@@ -135,6 +141,12 @@ _account set ["balance", _newBalance];
 _account set ["totalSpent", (_account get "totalSpent") + _price];
 
 _object setVariable ["ASX_buildPurchaseProcessed", true];
+
+private _registeredObjects = localNamespace getVariable ["ASX_transferableBuildObjects", []];
+
+_registeredObjects pushBackUnique _object;
+
+localNamespace setVariable ["ASX_transferableBuildObjects", _registeredObjects];
 
 _object setVariable ["ASX_buildPurchaseDebited", true];
 

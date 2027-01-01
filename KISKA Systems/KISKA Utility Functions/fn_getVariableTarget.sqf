@@ -34,6 +34,8 @@ Author(s):
 ---------------------------------------------------------------------------- */
 scriptName "KISKA_fnc_getVariableTarget";
 
+if (isRemoteExecuted) exitWith {nil};
+
 if (!canSuspend) exitWith {
     ["Must be run in scheduled environment",true] call KISKA_fnc_log;
     nil
@@ -45,6 +47,16 @@ params [
     ["_defaultValue",nil],
     ["_target",2,[123,objNull,""]]
 ];
+
+if (!isMultiplayer) exitWith {
+
+    if (isNil "_defaultValue") then {
+        _namespace getVariable _variableName
+    } else {
+        _namespace getVariable [_variableName, _defaultValue]
+    };
+
+};
 
 if ((_target isEqualType objNull) AND {isNull _target}) exitWith {
     ["_target is null object!"] call KISKA_fnc_log;
@@ -99,14 +111,24 @@ private _saveVariable = ["KISKA_GVT",clientOwner,"_",_messageNumber] joinString 
 
 [_namespace,_variableName,_saveVariable,_defaultValue,clientOwner] remoteExecCall ["KISKA_fnc_getVariableTarget_sendBack",_target];
 
+private _deadline = diag_tickTime + 5;
+
 waitUntil {
-    if (!isNil _saveVariable) exitWith {
-        [["Got variable ",_saveVariable," from target ",_target],false] call KISKA_fnc_log;
-        true
-    };
     sleep 0.05;
-    [["Waiting for variable from target: ",_target],false] call KISKA_fnc_log;
-    false
+
+    !isNil _saveVariable || {
+        diag_tickTime >= _deadline
+    }
+};
+
+if (isNil _saveVariable) exitWith {
+
+    if (isNil "_defaultValue") then {
+        nil
+    } else {
+        _defaultValue
+    };
+
 };
 
 private _return = missionNamespace getVariable _saveVariable;

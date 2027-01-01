@@ -28,13 +28,24 @@ Author(s):
 	Hilltop(Willtop) & omNomios,
 	Modified by: Ansible2 // Cipher // comradecheese
 ---------------------------------------------------------------------------- */
+scriptName "BLWK_fnc_stdEnemyHitEventLocal";
+
+// =============================================================
+// VALIDATION
+// =============================================================
+
+if (!isServer) exitWith {false};
+
+if (isRemoteExecuted) exitWith {false};
+
 params ["_hitUnit", "_source", "_damage", "_instigator"];
 
-if (!(isNull _instigator) && {isPlayer _instigator}) then {
+if (isNull _hitUnit || {isNull _instigator}) exitWith {false};
 
-    // ASX economy reward
-    [_hitUnit, _instigator, "HIT", _damage] call ASX_fnc_recordCombatReward;
+if (!isPlayer _instigator) exitWith {false};
 
-    // Original BLWK reward and hit marker
-    [_hitUnit, _damage] remoteExecCall ["BLWK_fnc_handleHitEventPlayer", _instigator];
-};
+// =============================================================
+// PROCESS COMBAT REWARD
+// =============================================================
+
+[_hitUnit, _instigator, "HIT", _damage] call ASX_fnc_recordCombatReward

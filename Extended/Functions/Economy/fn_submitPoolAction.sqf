@@ -21,6 +21,8 @@ scriptName "ASX_fnc_submitPoolAction";
 
 if (!hasInterface || {isNull player}) exitWith {false};
 
+if (isRemoteExecuted) exitWith {false};
+
 if !(localNamespace getVariable ["ASX_accountReady", false]) exitWith {false};
 
 params [

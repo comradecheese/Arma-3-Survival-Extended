@@ -39,6 +39,8 @@ if (isNull _unit || {isNull _object}) exitWith {false};
 
 if (!isPlayer _unit || {!alive _unit}) exitWith {false};
 
+if !(_unit isKindOf "CAManBase") exitWith {false};
+
 private _sender = remoteExecutedOwner;
 
 if (_sender <= 0) exitWith {false};

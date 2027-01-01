@@ -43,7 +43,7 @@ class BLWK_waveTypes
         };
         class droneWave : suicideWave
         {
-            onSelected = "remoteExec ['BLWK_fnc_handleDroneWave',BLWK_theAIHandlerOwnerID]";
+            onSelected = "call BLWK_fnc_handleDroneWave";
             notificationText = "Enemy Drones Inbound!";
             onWaveEnd = "call BLWK_fnc_onDroneWaveEnd";
             toggleVariable = "BLWK_allowDroneWave";

@@ -22,7 +22,7 @@ Examples:
 
 Author(s):
 	Hilltop(Willtop) & omNomios,
-	Modified by: Ansible2 // Cipher
+	Modified by: Ansible2 // Cipher // comradecheese
 ---------------------------------------------------------------------------- */
 scriptName "BLWK_fnc_stdEnemyVehicles";
 
@@ -138,9 +138,24 @@ private _fn_spawnAVehicle = {
 
 
 	_returnedVehicles pushBack _vehicle;
-	_vehicle addEventHandler ["KILLED",{
-		_this call BLWK_fnc_stdVehicleKilledEvent;
-	}];
+
+	if (isMultiplayer) then {
+
+		_vehicle addMPEventHandler ["MPKilled", {
+
+			if (isServer) then {
+
+				_this call BLWK_fnc_stdVehicleKilledEvent;
+			};
+		}];
+
+	} else {
+
+		_vehicle addEventHandler ["Killed", {
+
+			_this call BLWK_fnc_stdVehicleKilledEvent;
+		}];
+	};
 };
 
 

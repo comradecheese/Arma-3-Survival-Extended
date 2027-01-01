@@ -34,11 +34,13 @@ params [
 
 if (isNull _target || {isNull _instigator}) exitWith {false};
 
-if (!local _target) exitWith {false};
+if (isPlayer _target) exitWith {false};
 
 if (!isPlayer _instigator) exitWith {false};
 
 if !(_eventType in ["HIT", "INFANTRY_KILL", "VEHICLE_KILL", "DRONE_KILL"]) exitWith {false};
+
+if (_eventType isEqualTo "HIT" && {!finite _damage || {_damage < 0}}) exitWith {false};
 
 // =============================================================
 // AIRCRAFT GUNNER STATUS
@@ -85,6 +87,12 @@ private _points = switch (_eventType) do {
 
 if (isNil "_points") exitWith {false};
 
+if !(_points isEqualType 0) exitWith {false};
+
+if (!finite _points) exitWith {false};
+
+_points = round _points;
+
 if (_points <= 0) exitWith {false};
 
 // =============================================================
@@ -105,8 +113,40 @@ if (_points <= 0) exitWith {false};
 
 private _success = [_instigator, _points, _eventType] call ASX_fnc_creditAccount;
 
-if (_success && {_eventType != "HIT"}) then {
+if (!_success) exitWith {false};
+
+private _isKill = _eventType != "HIT";
+
+if (_isKill) then {
+
     _target setVariable ["ASX_killRewardGranted", true];
 };
 
-_success
+// =============================================================
+// SYNCHRONISE LEGACY REWARD AND HIT MARKER
+// =============================================================
+
+private _uid = getPlayerUID _instigator;
+
+private _owner = owner _instigator;
+
+private _reward = [
+    _uid,
+    _target,
+    _points,
+    _isKill
+];
+
+if (isMultiplayer) then {
+
+    if (_owner > 0) then {
+
+        _reward remoteExecCall ["ASX_fnc_receiveCombatReward", _owner];
+    };
+
+} else {
+
+    _reward call ASX_fnc_receiveCombatReward;
+};
+
+true

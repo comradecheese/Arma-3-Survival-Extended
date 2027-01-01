@@ -20,7 +20,7 @@ Examples:
 
 Author(s):
 	Hilltop(Willtop) & omNomios,
-	Modified by: Ansible2 // Cipher
+	Modified by: Ansible2 // Cipher // comradecheese
 ---------------------------------------------------------------------------- */
 scriptName "BLWK_fnc_preparePlayArea";
 
@@ -66,7 +66,11 @@ missionNamespace setVariable ["BLWK_vehicleSpawnPositions",_vehicleSpawnPosition
 
 // create and setup the actual box
 BLWK_mainCrate = call BLWK_fnc_prepareTheCrateServer;
+private _registeredObjects = localNamespace getVariable ["ASX_transferableBuildObjects", []];
+_registeredObjects pushBackUnique BLWK_mainCrate;
+localNamespace setVariable ["ASX_transferableBuildObjects", _registeredObjects];
 private _theCrateSpawn = [BLWK_playAreaCenter,3,20,1] call BIS_fnc_findSafePos;
+
 waitUntil {
 	BLWK_mainCrate setVehiclePosition [_theCrateSpawn,[],3,"NONE"]
 };

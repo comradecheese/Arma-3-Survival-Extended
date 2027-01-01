@@ -15,6 +15,8 @@ scriptName "ASX_fnc_initClient";
 
 if (!hasInterface) exitWith {false};
 
+if (isRemoteExecuted) exitWith {false};
+
 if (localNamespace getVariable ["ASX_clientInitialized", false]) exitWith {true};
 
 ["Initialising extended client systems...", "INFO", "INIT"] call ASX_fnc_log;

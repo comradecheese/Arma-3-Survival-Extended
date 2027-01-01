@@ -1,9 +1,9 @@
-onLoadMission = "Arma 3 Survival";
+onLoadMission = "Arma 3 Survival Extended";
 onLoadIntro = "Defend The Position";
-onLoadName = "Arma 3 Survival";
-briefingName = "Arma 3 Survival";
+onLoadName = "Arma 3 Survival Extended";
+briefingName = "ASX";
 overviewText = "Survive waves of enemies";
-author = "Hilltop(Willtop) & omNomios (Modified by Ansible2 // Cipher & Spectre)";
+author = "Comradecheese. Based on Ansible2's Arma 3 Survival.";
 overviewPicture = "preview.paa";
 
 loadScreen = "preview.paa";
@@ -16,6 +16,9 @@ respawnDelay = 1;
 respawnOnStart = -1;
 // no respawn dialog
 respawnDialog = 0;
+
+// disable AI occupying playable slots
+disabledAI = 1;
 
 // saving off
 saving = 0;

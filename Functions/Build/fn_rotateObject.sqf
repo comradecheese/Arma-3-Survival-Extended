@@ -41,7 +41,7 @@ params [
 	["_player",player,[objNull]]
 ];
 
-WAIT_FOR_OWNERSHIP(_object)
+if !(WAIT_FOR_OWNERSHIP(_object)) exitWith {};
 
 private _currVectDir = vectorDir _object;
 private _currVectUp = vectorUp _object;

@@ -40,7 +40,7 @@ params [
 ];
 
 // wait until the object is local to execute movement commands
-WAIT_FOR_OWNERSHIP(_object)
+if !(WAIT_FOR_OWNERSHIP(_object)) exitWith {};
 
 private _objectPosition = getPosWorld _object;
 private _increment = [-MOVEMENT_INCREMENT,MOVEMENT_INCREMENT] select _downOrUp;

@@ -28,63 +28,102 @@ Examples:
 
 Author(s):
     Ansible2
+    Modified by: comradecheese
 ---------------------------------------------------------------------------- */
 scriptName "KISKA_fnc_getVariableTarget_sendBack";
 
-params ["_namespace","_variableName","_saveVariable","_defaultValue","_sendBackTarget"];
-private _getVariableValue = _namespace getVariable [_variableName,_defaultValue];
+// =============================================================
+// VALIDATION
+// =============================================================
 
-if (_sendBackTarget isEqualTo 0) then {
+if (!isServer) exitWith {nil};
 
-    if (remoteExecutedOwner isEqualTo 0) then { // never broadcast to all clients
-        missionNamespace setVariable [_saveVariable,_getVariableValue];
+if (!isRemoteExecuted) exitWith {nil};
 
-        [
-            [
-                "Did not send back _saveVariable: ",
-                _saveVariable,
-                " to 0 target, saved value, which is: ",
-                _getVariableValue,
-                " locally."
-            ],
+if (isRemoteExecutedJIP || {canSuspend}) exitWith {nil};
+
+if !(_this isEqualType []) exitWith {nil};
+
+if (count _this != 5) exitWith {nil};
+
+params [
+    "_namespace",
+    "_variableName",
+    "_saveVariable",
+    "_defaultValue",
+    "_sendBackTarget"
+];
+
+if !(_variableName isEqualType "") exitWith {nil};
+
+if !(_saveVariable isEqualType "") exitWith {nil};
+
+if !(_sendBackTarget isEqualType 0) exitWith {nil};
+
+private _sender = remoteExecutedOwner;
+
+if (_sender <= 0) exitWith {nil};
+
+if (_sendBackTarget != _sender) exitWith {nil};
+
+// =============================================================
+// ALLOWED VARIABLES
+// =============================================================
+
+if !(_variableName in [
+    "KISKA_musicSystemIsRunning",
+    "KISKA_randomMusic_timeBetween"
+]) exitWith {nil};
+
+// =============================================================
+// VALIDATE RESPONSE VARIABLE
+// =============================================================
+
+private _prefix = format ["KISKA_GVT%1_", _sender];
+
+if ((_saveVariable find _prefix) != 0) exitWith {nil};
+
+private _suffix = _saveVariable select [count _prefix];
+
+if (_suffix isEqualTo "" || {count _suffix > 12}) exitWith {nil};
+
+if (((toArray _suffix) findIf {
+    _x < 48 || {_x > 57}
+}) >= 0) exitWith {nil};
+
+// =============================================================
+// RETRIEVE APPROVED VARIABLE
+// =============================================================
+
+private _value = switch (_variableName) do {
+
+    case "KISKA_musicSystemIsRunning": {
+        localNamespace getVariable [
+            "KISKA_musicSystemIsRunning",
             false
-        ] call KISKA_fnc_log;
-    } else {
-        missionNamespace setVariable [_saveVariable,_getVariableValue,remoteExecutedOwner];
-
-        [
-            [
-                "Sent back _saveVariable: ",
-                _saveVariable,
-                " to ",
-                remoteExecutedOwner,
-                " ---Value sent was ",
-                _getVariableValue
-            ],
-            false
-        ] call KISKA_fnc_log;
+        ]
     };
 
-} else {
-    // setVariable with a public flag of 2 in singleplayer does not work
-    if (!isMultiplayer AND {_sendBackTarget isEqualTo 2}) then {
-        _sendBackTarget = 0;
+    case "KISKA_randomMusic_timeBetween": {
+        localNamespace getVariable [
+            "KISKA_randomMusic_timeBetween",
+            [120, 180, 240]
+        ]
     };
-    missionNamespace setVariable [_saveVariable,_getVariableValue,_sendBackTarget];
-
-    [
-        [
-            "Sent back _saveVariable: ",
-            _saveVariable,
-            " to ",
-            _sendBackTarget,
-            " ---Value sent was ",
-            _getVariableValue
-        ],
-        false
-    ] call KISKA_fnc_log;
-    
 };
 
+// =============================================================
+// SEND RESPONSE
+// =============================================================
+
+if (_sender isEqualTo clientOwner) then {
+
+    missionNamespace setVariable [_saveVariable, _value];
+
+} else {
+
+    missionNamespace setVariable [_saveVariable, _value, _sender];
+
+};
 
 nil

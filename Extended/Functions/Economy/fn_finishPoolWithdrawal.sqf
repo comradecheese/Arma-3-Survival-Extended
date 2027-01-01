@@ -18,6 +18,10 @@ scriptName "ASX_fnc_finishPoolWithdrawal";
 
 if (!hasInterface) exitWith {false};
 
+if (isRemoteExecuted && {
+    isRemoteExecutedJIP || {remoteExecutedOwner != 2}
+}) exitWith {false};
+
 params [
     ["_entryID", "", [""]],
     ["_requestID", "", [""]],

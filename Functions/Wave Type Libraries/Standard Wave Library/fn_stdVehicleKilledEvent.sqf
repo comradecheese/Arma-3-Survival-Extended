@@ -28,13 +28,13 @@ Author(s):
 	Hilltop(Willtop) & omNomios,
 	Modified by: Ansible2 // Cipher // comradecheese
 ---------------------------------------------------------------------------- */
+scriptName "BLWK_fnc_stdVehicleKilledEvent";
+
+if (!isServer) exitWith {};
+
 params ["_killedUnit", "_killer", "_instigator", "_useEffects"];
 
 if (!(isNull _instigator) && {isPlayer _instigator}) then {
 
-    // ASX economy reward
     [_killedUnit, _instigator, "VEHICLE_KILL"] call ASX_fnc_recordCombatReward;
-
-    // Original BLWK reward and hit marker
-    [_killedUnit, true] remoteExecCall ["BLWK_fnc_handleKillEventPlayer", _instigator];
 };

@@ -39,6 +39,27 @@ Author:
 ---------------------------------------------------------------------------- */
 scriptName "KISKA_fnc_randomMusic";
 
+// =============================================================
+// VALIDATE REMOTE ADMINISTRATOR
+// =============================================================
+
+if (isMultiplayer && {isRemoteExecuted} && {
+
+    isRemoteExecutedJIP || {
+
+        remoteExecutedOwner <= 0 || {
+
+            remoteExecutedOwner != 2 && {
+
+                !isDedicated || {
+                    (admin remoteExecutedOwner) <= 0
+                }
+            }
+        }
+    }
+
+}) exitWith {false};
+
 #define SLEEP_BUFFER 3
 
 if !(isServer) exitWith {

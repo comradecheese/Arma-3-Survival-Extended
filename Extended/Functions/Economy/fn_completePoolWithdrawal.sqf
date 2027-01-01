@@ -44,6 +44,8 @@ if (_requestID isEqualTo "" || {count _requestID > 128}) exitWith {false};
 
 if (isNull _unit || {!isPlayer _unit}) exitWith {false};
 
+if !(_unit isKindOf "CAManBase") exitWith {false};
+
 private _sender = remoteExecutedOwner;
 
 if (_sender <= 0 || {(owner _unit) != _sender}) exitWith {false};
@@ -154,6 +156,12 @@ if (_delivered) then {
         // Register the deployed object as previously paid for
         _object setVariable ["ASX_buildPurchaseProcessed", true];
 
+        private _registeredObjects = localNamespace getVariable ["ASX_transferableBuildObjects", []];
+
+        _registeredObjects pushBackUnique _object;
+
+        localNamespace setVariable ["ASX_transferableBuildObjects", _registeredObjects];
+
         _object setVariable ["ASX_buildPurchaseDebited", true];
 
         _object setVariable ["ASX_poolEntryID", _entryID];
@@ -184,6 +192,8 @@ if (_delivered) then {
 // =============================================================
 
 _reservations deleteAt _transactionKey;
+
+_orphaned deleteAt _transactionKey;
 
 private _result = [
     _entryID,

@@ -22,7 +22,7 @@ if (!isServer) exitWith {false};
 
 if (!isRemoteExecuted) exitWith {false};
 
-if (isRemoteExecutedJIP) exitWith {false};
+if (isRemoteExecutedJIP || {canSuspend}) exitWith {false};
 
 private _sender = remoteExecutedOwner;
 

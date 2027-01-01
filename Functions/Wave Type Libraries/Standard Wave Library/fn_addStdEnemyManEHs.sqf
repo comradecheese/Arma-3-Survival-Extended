@@ -21,6 +21,7 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+	Modified by: comradecheese
 ---------------------------------------------------------------------------- */
 #define SCRIPT_NAME "BLWK_fnc_addStdEnemyManEHs"
 scriptName SCRIPT_NAME;
@@ -32,12 +33,46 @@ if !(local _unit) exitWith {
 	false
 };
 
-_unit addEventHandler ["Hit",{
-	_this call BLWK_fnc_stdEnemyHitEventLocal;
-}];
+// =============================================================
+// COMBAT REWARD EVENTS
+// =============================================================
 
-_unit addEventHandler ["Killed",{
-	_this call BLWK_fnc_stdEnemyKilledEvent;
+private _hitEvent = {
+
+    if (!isServer) exitWith {};
+
+    _this call BLWK_fnc_stdEnemyHitEventLocal;
+};
+
+private _killEvent = {
+
+    if (!isServer) exitWith {};
+
+    params ["_killedUnit", "_killer", "_instigator"];
+
+    [_killedUnit, _instigator, "INFANTRY_KILL"] call ASX_fnc_recordCombatReward;
+};
+
+if (isMultiplayer) then {
+
+    _unit addMPEventHandler ["MPHit", _hitEvent];
+
+    _unit addMPEventHandler ["MPKilled", _killEvent];
+
+} else {
+
+    _unit addEventHandler ["Hit", _hitEvent];
+
+    _unit addEventHandler ["Killed", _killEvent];
+};
+
+// =============================================================
+// LOCAL AI MANAGEMENT EVENTS
+// =============================================================
+
+_unit addEventHandler ["Killed", {
+
+    _this call BLWK_fnc_stdEnemyKilledEvent;
 }];
 
 

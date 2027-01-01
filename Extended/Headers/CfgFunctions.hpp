@@ -16,6 +16,10 @@ class ASX
 
         class netPing {};
         class netPong {};
+
+        class requestBuildOwnership {};
+        class waitForBuildOwnership {};
+        class requestCurator {};
     };
 
     class Utilities
@@ -34,6 +38,7 @@ class ASX
         class receiveBalances {};
         class creditAccount {};
         class recordCombatReward {};
+        class receiveCombatReward {};
         class recordBuildPurchase {};
         class requestBuildSale {};
         class receiveBuildSale {};

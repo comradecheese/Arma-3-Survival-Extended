@@ -39,13 +39,13 @@ params [
 	["_justPurchased",false,[true]]
 ];
 
+if (!_justPurchased && {!(WAIT_FOR_OWNERSHIP(_object))}) exitWith {};
 
 if (_justPurchased) then {
 	private _propertiesArray = BLWK_buildableObjectsHash get (toLowerANSI (typeOf _object));
 	_object attachTo [_player,_propertiesArray select ATTACHMENT_COORDS];
 	_object setDir (_propertiesArray select ROTATION);
 } else {
-	WAIT_FOR_OWNERSHIP(_object)
 	[_object,_player,true] call BIS_fnc_attachToRelative;
 };
 

@@ -19,6 +19,8 @@ scriptName "ASX_fnc_submitServicePurchase";
 
 if (!hasInterface || {isNull player} || {!alive player}) exitWith {false};
 
+if (isRemoteExecuted) exitWith {false};
+
 if !(localNamespace getVariable ["ASX_accountReady", false]) exitWith {false};
 
 params [

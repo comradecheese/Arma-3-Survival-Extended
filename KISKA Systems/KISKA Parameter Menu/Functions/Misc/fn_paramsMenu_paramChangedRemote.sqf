@@ -22,14 +22,60 @@ Examples:
 
 Author:
 	Ansible2
+    Modified by: comradecheese
 ---------------------------------------------------------------------------- */
 scriptName "KISKA_fnc_paramsMenu_paramChangedRemote";
 
+// =============================================================
+// VALIDATE EXECUTION CONTEXT
+// =============================================================
+
+if (!isServer) exitWith {};
+
+if (!isRemoteExecuted) exitWith {};
+
+if (isRemoteExecutedJIP || {canSuspend}) exitWith {};
+
+// =============================================================
+// VALIDATE ADMINISTRATOR
+// =============================================================
+
+private _asxSender = remoteExecutedOwner;
+
+if (_asxSender <= 0) exitWith {};
+
+if (_asxSender != 2 && {
+    !isDedicated || {(admin _asxSender) <= 0}
+}) exitWith {
+
+    [
+        format ["Unauthorized mission parameter request from owner %1.", _asxSender],
+        "WARN",
+        "NETWORK"
+    ] call ASX_fnc_log;
+};
 
 params [
     ["_paramSerial",-1,[123]],
     ["_newValue",-1,[123,"",true]]
 ];
+
+// =============================================================
+// VALIDATE PARAMETER INDEX
+// =============================================================
+
+if (!finite _paramSerial) exitWith {};
+
+if (_paramSerial != floor _paramSerial) exitWith {};
+
+if !(GET_ARE_PARAMS_CACHED) then {
+
+    call KISKA_fnc_paramsMenu_cacheConfig;
+};
+
+private _paramConfigs = GET_PARAM_CONFIGS_FULL;
+
+if (_paramSerial < 0 || {_paramSerial >= count _paramConfigs}) exitWith {};
 
 [_paramSerial,_newValue] remoteExec ["KISKA_fnc_paramsMenu_paramChanged", 0, [_paramSerial] call KISKA_fnc_paramsMenu_getJIPQueueId];
 
