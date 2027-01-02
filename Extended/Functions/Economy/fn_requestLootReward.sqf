@@ -154,7 +154,7 @@ switch (_rewardType) do {
 
         missionNamespace setVariable ["BLWK_supportDishFound", true, true];
 
-        ["TaskAssigned", ["Support", "Support Menu Unlocked at The Crate"]] remoteExec ["BIS_fnc_showNotification", _onlyPlayers];
+        ["TaskAssigned", ["Support", "Support Menu Unlocked at The Cuck Command Post"]] remoteExec ["BIS_fnc_showNotification", _onlyPlayers];
 
         ["comNoise"] remoteExec ["playSound", _onlyPlayers];
     };

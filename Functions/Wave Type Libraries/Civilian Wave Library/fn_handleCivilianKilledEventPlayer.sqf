@@ -63,14 +63,6 @@ _receipts set [_penaltyID, true];
 localNamespace setVariable ["ASX_receivedCivilianPenalties", _receipts];
 
 // =============================================================
-// DEDUCT LEGACY POINTS
-// =============================================================
-
-if (_amount > 0) then {
-    [_amount] call BLWK_fnc_subtractPoints;
-};
-
-// =============================================================
 // DISPLAY PENALTY
 // =============================================================
 

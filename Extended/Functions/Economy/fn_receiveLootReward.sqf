@@ -57,14 +57,6 @@ _receipts set [_rewardID, true];
 localNamespace setVariable ["ASX_receivedLootRewards", _receipts];
 
 // =============================================================
-// CREDIT LEGACY ACCOUNT
-// =============================================================
-
-if (_amount > 0) then {
-    [_amount] call BLWK_fnc_addPoints;
-};
-
-// =============================================================
 // DISPLAY NOTIFICATION
 // =============================================================
 

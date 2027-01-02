@@ -39,7 +39,7 @@ if !(hasInterface) exitWith {};
 		<br/>
 		<t color='#FF008200'>Money Pile:</t> The money pile contains 25 times the points for a kill.
 		<br/>
-		<t color='#FF00599E'>Support Dish:</t> Unlocks supports inside the shop on The Crate. Once found, it will not spawn again.
+		<t color='#FF00599E'>Support Dish:</t> Unlocks supports inside the shop on The Cuck Command Post. Once found, it will not spawn again.
 		<br/>
 		<t color='#FFB2599E'>Loot Reveal Box:</t> Depending on your server settings, it will either reveal all loot on the map or of a type of your choosing.
 		<br/>
@@ -52,7 +52,7 @@ if !(hasInterface) exitWith {};
 	[
 		"Supports",
 
-		"Supports can be purchased from the <t color='#00ff00'>-- Open Shop --</t> action attached to <t underline='true'>The Crate</t>.
+		"Supports can be purchased from the <t color='#00ff00'>-- Open Shop --</t> action attached to <t underline='true'>The Cuck Command Post</t>.
 		<br/>
 		<br/>
 		To use support, bring up the SUPPORT MENU via <t underline='true'>0 -> 8</t> (not on numpad). <t color='#ffff0000'>If you have ACE loaded</t>, then you will likely need to press <t underline='true'>BACKSPACE</t> then navigate to <t underline='true'>Reply</t> then to <t underline='true'>Supports</t>.

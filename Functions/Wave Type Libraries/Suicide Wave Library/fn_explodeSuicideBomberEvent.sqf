@@ -36,6 +36,6 @@ private _explosive = _explosiveType createVehicle (getPosATLVisual _bomber);
 
 _explosive setDamage 1;
 [_bomber] spawn {
-	sleep 0.5; // give time for BLWK_fnc_handleKillEventPlayer to execute
+	sleep 0.5; // Allow killed event processing to complete
 	deleteVehicle (_this select 0);
 };

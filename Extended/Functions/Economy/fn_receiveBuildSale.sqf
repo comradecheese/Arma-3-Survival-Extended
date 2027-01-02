@@ -54,14 +54,6 @@ _receipts set [_saleID, true];
 localNamespace setVariable ["ASX_receivedBuildSales", _receipts];
 
 // =============================================================
-// LEGACY BLWK PAYMENT
-// =============================================================
-
-if (_price > 0) then {
-    [_price] call BLWK_fnc_addPoints;
-};
-
-// =============================================================
 // CLEAN UP HELD OBJECT
 // =============================================================
 

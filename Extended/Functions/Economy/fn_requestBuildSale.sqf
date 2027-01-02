@@ -107,6 +107,11 @@ private _onSoldCode = getText (missionConfigFile >> "BLWK_buildableItems" >> typ
 
 private _isReclaimer = typeOf _object isEqualTo "Land_GarbageContainer_open_F";
 
+if (toLowerANSI (typeOf _object) isEqualTo "c_idap_supplycrate_f") exitWith {
+
+    ["Shops cannot be sold."] call _reject
+};
+
 if (_onSoldCode != "" && {!_isReclaimer}) exitWith {
     ["This item requires its original special sale handler."] call _reject
 };
@@ -136,11 +141,6 @@ if (!_creditASX) then {
     [format ["Construction item %1 was not charged to ASX. Resale value set to zero.", _className], "DEBUG", "ECONOMY"] call ASX_fnc_log;
 };
 
-// =============================================================
-// LOCK TRANSACTION
-// =============================================================
-
-_object setVariable ["ASX_buildSalePending", true];
 
 private _saleID = (localNamespace getVariable ["ASX_nextBuildSaleID", 0]) + 1;
 
@@ -180,9 +180,25 @@ if (_isReclaimer) then {
     };
 };
 
+// =============================================================
+// VALIDATE INVENTORY RECLAMATION
+// =============================================================
+
 if (!_reclaimSuccessful) exitWith {
+
+    [format [
+        "Construction sale rejected: inventory reclamation failed for %1.",
+        _objectID
+    ], "WARN", "ECONOMY"] call ASX_fnc_log;
+
     ["Failed to reclaim the item's inventory."] call _reject
 };
+
+// =============================================================
+// LOCK TRANSACTION
+// =============================================================
+
+_object setVariable ["ASX_buildSalePending", true];
 
 // =============================================================
 // REMOVE OBJECT AND CONFIRM SALE

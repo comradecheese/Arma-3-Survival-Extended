@@ -23,12 +23,36 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+	Modified by: comradecheese
 ---------------------------------------------------------------------------- */
 disableSerialization;
 
 params ["_control"];
 
+if !(localNamespace getVariable ["ASX_accountReady", false]) exitWith {
+
+    ["Economy account is still synchronising."] call KISKA_fnc_errorNotification;
+};
+
 private _ctrlIDC = ctrlIDC _control;
+
+if (_ctrlIDC isEqualTo BLWK_SHOP_BUILD_PURCHASE_SELF_BUTT_IDC && {
+    !((localNamespace getVariable ["ASX_pendingBuildPurchase", []]) isEqualTo [])
+}) exitWith {
+
+    [] call ASX_fnc_submitBuildPurchase;
+};
+
+// =============================================================
+// RETRY PENDING SUPPORT TRANSACTION
+// =============================================================
+
+if (_ctrlIDC isEqualTo BLWK_SHOP_SUPP_PURCHASE_SELF_BUTT_IDC && {
+    !((localNamespace getVariable ["ASX_pendingSupportPurchase", []]) isEqualTo [])
+}) exitWith {
+
+    [] call ASX_fnc_submitSupportPurchase;
+};
 
 // find corresponding tree
 private _treeIDC = switch (_ctrlIDC) do {
@@ -50,7 +74,7 @@ if (_tvSelectedPath isEqualTo [] OR {(count _tvSelectedPath) isEqualTo 1}) exitW
 
 // check if player has the points to afford it
 private _cost = _tvCtrl tvValue _tvSelectedPath;
-private _currentPlayerPoints = missionNamespace getVariable ["BLWK_playerKillPoints",0];
+private _currentPlayerPoints = (call ASX_fnc_getClientBalances) select 2;
 if (_cost > _currentPlayerPoints) exitWith {
 	["You do not have enough for this item"] call KISKA_fnc_errorNotification;
 };

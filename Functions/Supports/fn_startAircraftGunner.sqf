@@ -222,7 +222,7 @@ private _holdActionIds = [];
 
 private _exitAction = [
     player,
-    "<t color='#c91306'>Return To The Crate</t>",
+    "<t color='#c91306'>Return To The Cuck Command Post</t>",
     "\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_connect_ca.paa",
     "\a3\ui_f\data\IGUI\Cfg\holdactions\holdAction_connect_ca.paa",
     "true",

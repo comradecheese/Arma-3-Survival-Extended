@@ -35,7 +35,13 @@ localNamespace setVariable ["ASX_playerAccounts", createHashMap];
 // SUPPORT PURCHASE RECORDS
 // =============================================================
 
-localNamespace setVariable ["ASX_processedSupportPurchases", createHashMap];
+localNamespace setVariable ["ASX_supportPurchaseReceipts", createHashMap];
+
+// =============================================================
+// CONSTRUCTION PURCHASE RECORDS
+// =============================================================
+
+localNamespace setVariable ["ASX_buildPurchaseReceipts", createHashMap];
 
 // =============================================================
 // COMMUNITY TRANSFER RECORDS
@@ -74,8 +80,6 @@ localNamespace setVariable ["ASX_itemReclaimers", createHashMap];
 private _startingCommunityPoints = missionNamespace getVariable ["BLWK_startingCommunityKillPoints", 0];
 
 localNamespace setVariable ["ASX_communityPoints", _startingCommunityPoints];
-
-missionNamespace setVariable ["BLWK_communityKillPoints", _startingCommunityPoints, true];
 
 // =============================================================
 // SERVICE PURCHASE RECORDS
@@ -170,6 +174,55 @@ addMissionEventHandler ["PlayerDisconnected", {
         };
 
     } forEach (keys _reservations);
+
+    // =============================================================
+    // UNCONFIRMED CONSTRUCTION PURCHASES
+    // =============================================================
+
+    private _buildReceipts = localNamespace getVariable "ASX_buildPurchaseReceipts";
+
+    {
+        private _transactionKey = _x;
+
+        if ((_transactionKey find _prefix) isEqualTo 0) then {
+
+            private _receipt = _buildReceipts get _transactionKey;
+
+            if ((_receipt select 3) isEqualTo "APPROVED") then {
+
+                _receipt set [3, "UNCONFIRMED"];
+
+                _receipt set [
+                    4,
+                    "Player disconnected before construction delivery was confirmed."
+                ];
+
+                _buildReceipts set [_transactionKey, _receipt];
+
+                [
+                    _uid,
+                    "BUILD_PURCHASE",
+                    _receipt select 2,
+                    "UNCONFIRMED",
+                    0,
+                    0,
+                    _receipt select 0
+                ] call (localNamespace getVariable "ASX_appendTransaction");
+
+                [
+                    format [
+                        "Unconfirmed construction purchase: %1 | Player: %2.",
+                        _transactionKey,
+                        _name
+                    ],
+                    "WARN",
+                    "ECONOMY"
+                ] call ASX_fnc_log;
+            };
+        };
+
+    } forEach (keys _buildReceipts);
+    
 }];
 
 // =============================================================

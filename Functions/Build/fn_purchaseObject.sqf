@@ -32,36 +32,67 @@ if (!hasInterface OR {!canSuspend}) exitWith {};
 params [
     "_className",
     ["_free", false],
-    ["_poolDelivery", [], [[]]]
+    ["_poolDelivery", [], [[]]],
+    ["_buildDelivery", "", [""]]
 ];
 
+private _personalDelivery = _buildDelivery != "";
+
+private _pendingBuild = localNamespace getVariable ["ASX_pendingBuildPurchase", []];
+
+if (_personalDelivery && {
+    _pendingBuild isEqualTo [] ||
+    {(_pendingBuild select 2) != _buildDelivery} ||
+    {(_pendingBuild select 4) != "DELIVERING"} ||
+    {(_pendingBuild select 0) != toLowerANSI _className}
+}) exitWith {};
+
+if (_free && {!_personalDelivery} && {count _poolDelivery != 2}) exitWith {};
+
 // =============================================================
-// POOL DELIVERY CALLBACK
+// DELIVERY CALLBACK
 // =============================================================
 
-private _reportPoolResult = {
+private _reportDeliveryResult = {
 
     params [
         ["_delivered", false, [true]],
         ["_object", objNull, [objNull]]
     ];
 
-    if (count _poolDelivery isEqualTo 2) then {
+    if (_personalDelivery) then {
 
-        [
-            _poolDelivery select 0,
-            _poolDelivery select 1,
-            _delivered,
-            _object
-        ] call ASX_fnc_finishPoolWithdrawal;
+        [_buildDelivery, _delivered, _object] call ASX_fnc_finishBuildPurchase;
+
+    } else {
+
+        if (count _poolDelivery isEqualTo 2) then {
+
+            [
+                _poolDelivery select 0,
+                _poolDelivery select 1,
+                _delivered,
+                _object
+            ] call ASX_fnc_finishPoolWithdrawal;
+        };
     };
 };
 
-if (count _poolDelivery isEqualTo 2 && {!isNil "BLWK_heldObject"}) exitWith {
+if (!alive player || {!isNil "BLWK_heldObject"}) exitWith {
 
-    ["You cannot carry two objects at once."] call KISKA_fnc_errorNotification;
+    ["You cannot receive this construction item right now."] call KISKA_fnc_errorNotification;
 
-    [false] call _reportPoolResult;
+    [false] call _reportDeliveryResult;
+};
+
+if (_personalDelivery && {player != (_pendingBuild select 3)}) exitWith {
+
+    [false] call _reportDeliveryResult;
+};
+
+if (count _poolDelivery isEqualTo 2 && {!(_pendingBuild isEqualTo [])}) exitWith {
+
+    [false] call _reportDeliveryResult;
 };
 
 // =============================================================
@@ -74,7 +105,7 @@ if (_propertiesArray isEqualTo []) exitWith {
 
     ["Invalid construction item."] call KISKA_fnc_errorNotification;
 
-    [false] call _reportPoolResult;
+    [false] call _reportDeliveryResult;
 };
 
 private _price = _propertiesArray select PRICE;
@@ -94,34 +125,16 @@ if !(_prefixFunction isEqualTo {}) then {
 
 // Cancel without refunding an unpaid purchase
 if (_doExit) exitWith {
-    [false] call _reportPoolResult;
+    [false] call _reportDeliveryResult;
 };
 
 // =============================================================
-// VALIDATE AND DEDUCT POINTS
+// REQUEST SERVER AUTHORISATION
 // =============================================================
 
-private _paymentSuccessful = _free;
+if (!_free) exitWith {
 
-if (!_free) then {
-    isNil {
-        private _currentPoints = missionNamespace getVariable ["BLWK_playerKillPoints", 0];
-
-        if (_price >= 0 && {_currentPoints >= _price}) then {
-            if (_price isEqualTo 0) then {
-                _paymentSuccessful = true;
-            } else {
-                _paymentSuccessful = [_price] call BLWK_fnc_subtractPoints;
-            };
-        };
-    };
-};
-
-if (!_paymentSuccessful) exitWith {
-
-    ["You do not have enough points for this item."] call KISKA_fnc_errorNotification;
-
-    [false] call _reportPoolResult;
+    [_className, _price] call ASX_fnc_submitBuildPurchase;
 };
 
 // =============================================================
@@ -144,15 +157,11 @@ if (_propertiesArray select HAS_AI) then {
 
 if (isNull _purchasedObject) exitWith {
 
-    if (!_free && {_price > 0}) then {
-        [_price] call BLWK_fnc_addPoints;
-    };
-
     ["Failed to create purchased construction item."] call KISKA_fnc_errorNotification;
 
     [format ["Failed to create construction object: %1.", _className], "ERROR", "ECONOMY"] call ASX_fnc_log;
 
-    [false] call _reportPoolResult;
+    [false] call _reportDeliveryResult;
 };
 
 // =============================================================
@@ -173,13 +182,75 @@ if (_propertiesArray select INDESTRUCTABLE) then {
 // REGISTER CONSTRUCTION PURCHASE OR POOL DELIVERY
 // =============================================================
 
-if (_poolDelivery isEqualTo []) then {
+private _registrationSuccessful = true;
 
-    [player, _purchasedObject, _free] remoteExecCall ["ASX_fnc_recordBuildPurchase", 2];
+if (_personalDelivery) then {
+
+    // Stage the object until the server has registered it.
+    _purchasedObject attachTo [player, _propertiesArray select ATTACHMENT_COORDS];
+    _purchasedObject setDir (_propertiesArray select ROTATION);
+
+    waitUntil {
+
+        sleep 0.1;
+
+        !(netId _purchasedObject in ["", "0:0"]) ||
+        {isNull _purchasedObject}
+    };
+
+    [true, _purchasedObject] call _reportDeliveryResult;
+
+    private _nextRetry = diag_tickTime + 5;
+
+    waitUntil {
+
+        sleep 0.1;
+
+        private _state = localNamespace getVariable ["ASX_pendingBuildPurchase", []];
+
+        if (_state isEqualTo []) exitWith {true};
+
+        if ((_state select 2) != _buildDelivery) exitWith {true};
+
+        if ((_state select 4) in ["REGISTERED", "UNCONFIRMED"]) exitWith {true};
+
+        if (diag_tickTime >= _nextRetry) then {
+
+            [] call ASX_fnc_submitBuildPurchase;
+
+            _nextRetry = diag_tickTime + 5;
+        };
+
+        false
+    };
+
+    private _state = localNamespace getVariable ["ASX_pendingBuildPurchase", []];
+
+    _registrationSuccessful = !(_state isEqualTo []) &&
+        {(_state select 2) isEqualTo _buildDelivery} &&
+        {(_state select 4) isEqualTo "REGISTERED"};
 
 } else {
 
-    [true, _purchasedObject] call _reportPoolResult;
+    [true, _purchasedObject] call _reportDeliveryResult;
+};
+
+if (!_registrationSuccessful) exitWith {
+
+    if (!isNull _purchasedObject) then {
+
+        detach _purchasedObject;
+    };
+
+    ["Construction delivery could not be confirmed.", "ERROR", "ECONOMY"] call ASX_fnc_log;
+};
+
+if (isNull _purchasedObject) exitWith {
+
+    if (_personalDelivery) then {
+
+        localNamespace setVariable ["ASX_pendingBuildPurchase", []];
+    };
 };
 
 // close the shop dialog
@@ -192,16 +263,44 @@ if !(_propertiesArray select KEEP_INVENTORY) then {
 	clearBackpackCargoGlobal _purchasedObject;
 };
 
-// attach object to player
-[_purchasedObject,player,true] spawn BLWK_fnc_pickupObject;
-sleep 1;
-[_purchasedObject] call BLWK_fnc_addBuildableObjectActions; // give local player object actions
+// =============================================================
+// ACTIVATE CONSTRUCTION OBJECT
+// =============================================================
 
+private _canPickup = alive player && {isNil "BLWK_heldObject"};
+
+if (_personalDelivery) then {
+
+    _canPickup = _canPickup && {player isEqualTo (_pendingBuild select 3)};
+};
+
+if (_canPickup) then {
+
+    [_purchasedObject, player, true] spawn BLWK_fnc_pickupObject;
+
+    sleep 1;
+
+} else {
+
+    detach _purchasedObject;
+
+    [_purchasedObject, false] remoteExecCall [
+        "BLWK_fnc_registerObjectPickup",
+        BLWK_allClientsTargetId,
+        _purchasedObject
+    ];
+};
+
+[_purchasedObject] call BLWK_fnc_addBuildableObjectActions;
+
+if (_personalDelivery) then {
+
+    localNamespace setVariable ["ASX_pendingBuildPurchase", []];
+};
 
 if (_propertiesArray select DETECT_COLLISION) then {
 	_purchasedObject setVariable ["BLWK_collisionObject",true,BLWK_theAIHandlerOwnerID];
 };
-
 
 // postfix event
 [_purchasedObject] call BLWK_fnc_buildEvent_onPurchasedPostfix;
@@ -215,7 +314,7 @@ if (_propertiesArray select DETECT_COLLISION) then {
 	Have to wait about 10 seconds after being set down for things to "sync up"
 */
 waitUntil {
-	if !(_purchasedObject getVariable "BLWK_objectPickedUp") exitWith {true};
+	if !(_purchasedObject getVariable ["BLWK_objectPickedUp", false]) exitWith {true};
 	if !(alive _purchasedObject) exitWith {true};
 	sleep 1;
 	false

@@ -97,8 +97,6 @@ if (_receipt isEqualTo []) then {
 
         private _communityPoints = localNamespace getVariable ["ASX_communityPoints", 0];
 
-        private _legacyCommunityPoints = missionNamespace getVariable ["BLWK_communityKillPoints", 0];
-
         switch (_direction) do {
 
             // =============================================================
@@ -112,8 +110,6 @@ if (_receipt isEqualTo []) then {
                     _account set ["balance", _personalPoints - _amount];
 
                     _communityPoints = _communityPoints + _amount;
-
-                    _legacyCommunityPoints = _legacyCommunityPoints + _amount;
 
                     _success = true;
 
@@ -131,13 +127,11 @@ if (_receipt isEqualTo []) then {
 
             case "WITHDRAW": {
 
-                if (_communityPoints >= _amount && {_legacyCommunityPoints >= _amount}) then {
+                if (_communityPoints >= _amount) then {
 
                     _account set ["balance", _personalPoints + _amount];
 
                     _communityPoints = _communityPoints - _amount;
-
-                    _legacyCommunityPoints = _legacyCommunityPoints - _amount;
 
                     _success = true;
 
@@ -157,8 +151,6 @@ if (_receipt isEqualTo []) then {
         if (_success) then {
 
             localNamespace setVariable ["ASX_communityPoints", _communityPoints];
-
-            missionNamespace setVariable ["BLWK_communityKillPoints", _legacyCommunityPoints, true];
 
             [_communityPoints] remoteExecCall ["ASX_fnc_receiveCommunityBalance", BLWK_allClientsTargetID];
 

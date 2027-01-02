@@ -32,9 +32,6 @@ private _player = player;
 // Lower recoil, lower sway, remove stamina on respawn, make medic and engineer
 [_player] call BLWK_fnc_adjustPlayerTraits;
 
-//setup Kill Points
-missionNamespace setVariable ["BLWK_playerKillPoints",BLWK_startingKillPoints];
-
 // Wait for extended server initialisation
 waitUntil {
     sleep 0.1;

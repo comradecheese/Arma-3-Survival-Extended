@@ -77,11 +77,9 @@ if (!finite _quote || {_quote < 0}) exitWith {false};
 
 isNil {
 
-    private _currentPoints = missionNamespace getVariable ["BLWK_playerKillPoints", 0];
+    private _currentPoints = (call ASX_fnc_getClientBalances) select 2;
 
     if (_currentPoints < _quote) exitWith {};
-
-    if (_quote > 0 && {!([_quote] call BLWK_fnc_subtractPoints)}) exitWith {};
 
     private _sequence = (localNamespace getVariable ["ASX_servicePurchaseSequence", 0]) + 1;
 

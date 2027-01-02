@@ -62,12 +62,9 @@ if !(_pending isEqualTo []) exitWith {
 
 isNil {
 
-    private _currentPoints = missionNamespace getVariable ["BLWK_playerKillPoints", 0];
+    private _currentPoints = (call ASX_fnc_getClientBalances) select 2;
 
     if (_direction isEqualTo "DEPOSIT" && {_currentPoints < _amount}) exitWith {};
-
-    // Reserve legacy personal points before making a deposit
-    if (_direction isEqualTo "DEPOSIT" && {!([_amount] call BLWK_fnc_subtractPoints)}) exitWith {};
 
     private _sequence = (localNamespace getVariable ["ASX_communityTransferSequence", 0]) + 1;
 

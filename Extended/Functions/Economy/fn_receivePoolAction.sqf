@@ -120,19 +120,9 @@ if (_action isEqualTo "WITHDRAW" && {_success}) exitWith {
 
 if (_success) then {
 
-    // Successful sale of a pooled item
-    if (_action isEqualTo "SELL" && {_quote > 0}) then {
-        [_quote] call BLWK_fnc_addPoints;
-    };
-
     [_message] call KISKA_fnc_notification;
 
 } else {
-
-    // Refund reserved points following a rejected purchase
-    if (_action isEqualTo "BUY" && {_quote > 0}) then {
-        [_quote] call BLWK_fnc_addPoints;
-    };
 
     [_message] call KISKA_fnc_errorNotification;
 };

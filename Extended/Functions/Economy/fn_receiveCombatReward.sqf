@@ -41,15 +41,6 @@ if (getPlayerUID player != _uid) exitWith {false};
 if !([_points, false, true] call ASX_fnc_isValidPointAmount) exitWith {false};
 
 // =============================================================
-// APPLY LEGACY REWARD
-// =============================================================
-
-if (!isMultiplayer || {localNamespace getVariable ["ASX_accountReady", false]}) then {
-
-    [_points] call BLWK_fnc_addPoints;
-};
-
-// =============================================================
 // DISPLAY HIT MARKER
 // =============================================================
 

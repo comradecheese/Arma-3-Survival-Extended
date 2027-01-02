@@ -491,7 +491,7 @@ class KISKA_missionParams
 		};
 		class BLWK_buildingsNearTheCrateAreIndestructable_radius : sliderParamBase
 		{
-			title = "Radius of Indestructable Terrain Buildings Near The Crate";
+			title = "Radius of Indestructable Terrain Buildings Near The Cuck Command Post";
 			tooltip = "Buildings that are a part of the map will be indestructable when within this distance (meters) of the Main Crate";
 			min = 0;
 			max = 30;
@@ -936,8 +936,8 @@ class KISKA_missionParams
 		};
 		class BLWK_numMedKits : sliderParamBase
 		{
-			title = "Medkits In The Main Crate";
-			tooltip = "The Crate will be filled with these at the start of a mission";
+			title = "Medkits In The Cuck Command Post";
+			tooltip = "The Cuck Command Post will be filled with these at the start of a mission";
 			min = 0;
 			max = 8;
 			default = 3;
@@ -1048,7 +1048,7 @@ class KISKA_missionParams
 		class BLWK_allowOverrunWave : BLWK_allowCivWave
 		{
 			title = "Overrun Wave";
-			tooltip = "Players will be teleported outside the play area to one side (all together with the Crate) and AI placed inside. Any new spawing AI will be spawned directly on the opposite side of the play area from where the players were placed.";
+			tooltip = "Players will be teleported outside the play area to one side (all together with The Cuck Command Post) and AI placed inside. Any new spawing AI will be spawned directly on the opposite side of the play area from where the players were placed.";
 		};
 		class BLWK_allowSuicideWave : BLWK_allowCivWave
 		{

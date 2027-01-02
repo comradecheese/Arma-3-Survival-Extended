@@ -41,23 +41,14 @@ if !(_pending isEqualTo [_requestID, _direction, _amount]) exitWith {false};
 localNamespace setVariable ["ASX_pendingCommunityTransfer", []];
 
 // =============================================================
-// PROCESS SUCCESSFUL TRANSFER
+// PROCESS TRANSFER RESULT
 // =============================================================
 
 if (_success) then {
 
-    if (_direction isEqualTo "WITHDRAW") then {
-        [_amount] call BLWK_fnc_addPoints;
-    };
-
     [_message] call KISKA_fnc_notification;
 
 } else {
-
-    // Restore points reserved for a rejected deposit
-    if (_direction isEqualTo "DEPOSIT") then {
-        [_amount] call BLWK_fnc_addPoints;
-    };
 
     [_message] call KISKA_fnc_errorNotification;
 };

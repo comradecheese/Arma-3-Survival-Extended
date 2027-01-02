@@ -46,14 +46,10 @@ private _unit = _pending select 3;
 localNamespace setVariable ["ASX_pendingServicePurchase", []];
 
 // =============================================================
-// REFUND REJECTED PURCHASE
+// PROCESS REJECTED PURCHASE
 // =============================================================
 
 if (!_success) exitWith {
-
-    if (_quote > 0) then {
-        [_quote] call BLWK_fnc_addPoints;
-    };
 
     [_message] call KISKA_fnc_errorNotification;
 

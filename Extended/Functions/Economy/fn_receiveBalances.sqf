@@ -49,13 +49,9 @@ localNamespace setVariable ["ASX_clientCommunityPoints", _communityPoints];
 
 if (_initialSync && {!(localNamespace getVariable ["ASX_accountReady", false])}) then {
 
-    missionNamespace setVariable ["BLWK_playerKillPoints", _personalPoints];
-
     localNamespace setVariable ["ASX_accountReady", true];
 
     ["Initial economy account synchronised.", "INFO", "ECONOMY"] call ASX_fnc_log;
 };
-
-[format ["Balances synchronised. Personal: %1 | Community: %2", _personalPoints, _communityPoints], "DEBUG", "ECONOMY"] call ASX_fnc_log;
 
 true

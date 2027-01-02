@@ -21,7 +21,7 @@ Examples:
 
 Author(s):
 	Hilltop(Willtop) & omNomios,
-	Modified by: Ansible2 // Cipher
+	Modified by: Ansible2 // Cipher // comradecheese
 ---------------------------------------------------------------------------- */
 scriptName "BLWK_fnc_infoPanelLoop";
 
@@ -35,7 +35,7 @@ if (!canSuspend) exitWith {
 disableSerialization;
 
 waitUntil {
-	if ((!isNil "BLWK_playerKillPoints") AND {!isNil "BLWK_numRespawnTickets"} AND {!isNil "BLWK_currentWaveNumber"}) exitWith {true};
+	if ((!isNil "BLWK_numRespawnTickets") AND {!isNil "BLWK_currentWaveNumber"}) exitWith {true};
 	sleep 1;
 	false
 };
@@ -44,13 +44,27 @@ waitUntil {
 (["infoPanelLayer"] call BIS_fnc_rsclayer) cutRsc [INFO_PANEL_DISPLAYNAME,"PLAIN",-1,false];
 private _infoPanelDisplay = uiNamespace getVariable INFO_PANEL_DISPLAYNAME;
 
-// player points
-private _playerPoints = BLWK_playerKillPoints;
+// =============================================================
+// PLAYER POINTS
+// =============================================================
+
+private _playerPoints = -1;
+
 private _pointsCtrl = _infoPanelDisplay displayCtrl INFO_PANEL_PLAYER_POINTS_IDC;
+
 private _fn_updatePlayerPoints = {
-	_pointsCtrl ctrlSetText (str BLWK_playerKillPoints);
-	_pointsCtrl ctrlCommit 0;
-	_playerPoints = BLWK_playerKillPoints;
+
+    params ["_points"];
+
+    if (_points < 0) then {
+        _pointsCtrl ctrlSetText "Sync...";
+    } else {
+        _pointsCtrl ctrlSetText (str _points);
+    };
+
+    _pointsCtrl ctrlCommit 0;
+
+    _playerPoints = _points;
 };
 
 // respawn tickets
@@ -86,14 +100,16 @@ private _fn_updateInBetweenWaves = {
 	_inBetweenWaves = BLWK_inBetweenWaves;
 };
 
-call _fn_updatePlayerPoints;
+[(call ASX_fnc_getClientBalances) select 0] call _fn_updatePlayerPoints;
 call _fn_updateRespawnTickets;
 call _fn_updateCurrentWave;
 call _fn_updateInBetweenWaves;
 
 while {sleep 2; true} do {
-	if (_playerPoints isNotEqualTo BLWK_playerKillPoints) then {
-		call _fn_updatePlayerPoints
+	private _currentPlayerPoints = (call ASX_fnc_getClientBalances) select 0;
+
+	if (_playerPoints isNotEqualTo _currentPlayerPoints) then {
+		[_currentPlayerPoints] call _fn_updatePlayerPoints;
 	};
 	if (_numRespawnTickets isNotEqualTo BLWK_numRespawnTickets) then {
 		call _fn_updateRespawnTickets

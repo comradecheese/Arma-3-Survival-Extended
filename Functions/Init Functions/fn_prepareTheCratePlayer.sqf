@@ -81,7 +81,7 @@ private _healString = ["<t color='#ff0000'>-- Heal Yourself ",BLWK_pointsForHeal
 _mainCrate addEventHandler ["ContainerOpened",{
 	params ["_mainCrate"];
 
-	[ format ["You can place %1 First Aid Kits in the The Crate to make automatically make a Medkit",BLWK_faksToMakeMedkit] ] call KISKA_fnc_notification;
+	[ format ["You can place %1 First Aid Kits in the The Cuck Command Post to make automatically make a Medkit",BLWK_faksToMakeMedkit] ] call KISKA_fnc_notification;
 	// only show once
 	_mainCrate removeEventHandler ["ContainerOpened",_thisEventHandler];
 }];
@@ -96,7 +96,7 @@ _mainCrate addEventHandler ["ContainerClosed",{
 
 
 addMissionEventHandler ["Draw3D",{
-	drawIcon3D ["", [1,1,1,0.70], (getPosATLVisual BLWK_mainCrate) vectorAdd [0, 0, 1.5], 1, 1, 0, "The Crate", 0, 0.04, "RobotoCondensed", "center", true];
+	drawIcon3D ["", [1,1,1,0.70], (getPosATLVisual BLWK_mainCrate) vectorAdd [0, 0, 1.5], 1, 1, 0, "The Cuck Command Post", 0, 0.04, "RobotoCondensed", "center", true];
 }];
 
 BLWK_mainCrate setVariable ["ace_cookoff_enable", false];

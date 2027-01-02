@@ -207,15 +207,9 @@ clearMagazineCargoGlobal _storageBox;
 
 private _communityPoints = localNamespace getVariable ["ASX_communityPoints", 0];
 
-private _legacyCommunityPoints = missionNamespace getVariable ["BLWK_communityKillPoints", 0];
-
 _communityPoints = _communityPoints + _totalPoints;
 
-_legacyCommunityPoints = _legacyCommunityPoints + _totalPoints;
-
 localNamespace setVariable ["ASX_communityPoints", _communityPoints];
-
-missionNamespace setVariable ["BLWK_communityKillPoints", _legacyCommunityPoints, true];
 
 [
     getPlayerUID _unit,

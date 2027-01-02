@@ -25,6 +25,7 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+	Modified by: comradecheese
 ---------------------------------------------------------------------------- */
 if (!hasInterface OR {!canSuspend}) exitWith {};
 
@@ -38,6 +39,13 @@ params [
 	["_player",player,[objNull]],
 	["_justPurchased",false,[true]]
 ];
+
+if (!_justPurchased && {
+    !((localNamespace getVariable ["ASX_pendingBuildPurchase", []]) isEqualTo [])
+}) exitWith {
+
+    ["A construction purchase is currently pending."] call KISKA_fnc_errorNotification;
+};
 
 if (!_justPurchased && {!(WAIT_FOR_OWNERSHIP(_object))}) exitWith {};
 

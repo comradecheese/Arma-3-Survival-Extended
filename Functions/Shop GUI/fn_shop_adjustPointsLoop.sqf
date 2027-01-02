@@ -23,6 +23,7 @@ Examples:
 
 Author(s):
 	Ansible2 // Cipher
+	Modified by: comradecheese
 ---------------------------------------------------------------------------- */
 disableSerialization;
 params ["_shopDisplay"];
@@ -87,18 +88,29 @@ private _withdrawSliderCtrl = _shopDisplay displayCtrl BLWK_SHOP_POINTS_WITHDRAW
 private _depositPoints_displayed = -1; // these start at -1 to cause the _fn_adjustSliderRange to run initially
 private _withdrawPoints_displayed = -1;
 private ["_depositPoints_current","_withdrawPoints_current"];
-while {sleep 0.1; !(isNull _shopDisplay)} do {
-	
-	// adjust for when a player spends points
-	_depositPoints_current = missionNamespace getVariable ["BLWK_playerKillPoints",0];
-	if (_depositPoints_displayed != _depositPoints_current) then {
-		[_depositSliderCtrl,_depositPoints_current] call _fn_adjustSliderRangeWorking;
-		_depositPoints_displayed = _depositPoints_current;
-	};
+// =============================================================
+// UPDATE SHOP BALANCES
+// =============================================================
 
-	_withdrawPoints_current = missionNamespace getVariable ["BLWK_communityKillPoints",0];
-	if (_withdrawPoints_displayed != _withdrawPoints_current) then {
-		[_withdrawSliderCtrl,_withdrawPoints_current] call _fn_adjustSliderRangeWorking;	
-		_withdrawPoints_displayed = _withdrawPoints_current;
-	};
+while {sleep 0.1; !(isNull _shopDisplay)} do {
+
+    private _balances = call ASX_fnc_getClientBalances;
+
+    _depositPoints_current = _balances select 2;
+
+    if (_depositPoints_displayed != _depositPoints_current) then {
+
+        [_depositSliderCtrl, _depositPoints_current] call _fn_adjustSliderRangeWorking;
+
+        _depositPoints_displayed = _depositPoints_current;
+    };
+
+    _withdrawPoints_current = (_balances select 1) max 0;
+
+    if (_withdrawPoints_displayed != _withdrawPoints_current) then {
+
+        [_withdrawSliderCtrl, _withdrawPoints_current] call _fn_adjustSliderRangeWorking;
+
+        _withdrawPoints_displayed = _withdrawPoints_current;
+    };
 };

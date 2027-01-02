@@ -282,13 +282,9 @@ class BLWK
 	class Points
 	{
 		file = "functions\Points";
-		class addPoints
-		{};
 		class createHitmarker
 		{};
 		class getPointsForKill
-		{};
-		class subtractPoints
 		{};
 	};
 
@@ -469,13 +465,7 @@ class BLWK
 		{};
 		class handleDefectorWave
 		{};
-		class handleKillEventPlayer
-		{};
-		class handleHitEventPlayer
-		{};
 		class handleStandardWave
-		{};
-		class stdEnemyHitEvent
 		{};
 		class stdEnemyHitEventLocal
 		{};

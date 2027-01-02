@@ -36,13 +36,25 @@ class ASX
         class initEconomy {};
         class requestAccount {};
         class receiveBalances {};
+        class getClientBalances {};
         class creditAccount {};
+        class debitAccount {};
         class recordCombatReward {};
         class receiveCombatReward {};
-        class recordBuildPurchase {};
+
+        class requestBuildPurchase {};
+        class completeBuildPurchase {};
+        class submitBuildPurchase {};
+        class receiveBuildPurchase {};
+        class finishBuildPurchase {};
         class requestBuildSale {};
         class receiveBuildSale {};
-        class recordSupportPurchase {};
+
+        // Authoritative personal support purchases
+        class submitSupportPurchase {};
+        class requestSupportPurchase {};
+        class receiveSupportPurchase {};
+        class completeSupportPurchase {};
 
         // Community transfers
         class submitCommunityTransfer {};

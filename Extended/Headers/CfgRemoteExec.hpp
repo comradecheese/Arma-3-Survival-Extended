@@ -66,7 +66,19 @@ class CfgRemoteExec
 			jip = 0;
 		};
 
-        class ASX_fnc_recordBuildPurchase
+        class ASX_fnc_requestBuildPurchase
+        {
+            allowedTargets = 2;
+            jip = 0;
+        };
+
+        class ASX_fnc_receiveBuildPurchase
+        {
+            allowedTargets = 1;
+            jip = 0;
+        };
+
+        class ASX_fnc_completeBuildPurchase
         {
             allowedTargets = 2;
             jip = 0;
@@ -84,7 +96,23 @@ class CfgRemoteExec
             jip = 0;
         };
 
-        class ASX_fnc_recordSupportPurchase
+        // =============================================================
+        // ASX PERSONAL SUPPORT PURCHASES
+        // =============================================================
+
+        class ASX_fnc_requestSupportPurchase
+        {
+            allowedTargets = 2;
+            jip = 0;
+        };
+
+        class ASX_fnc_receiveSupportPurchase
+        {
+            allowedTargets = 0;
+            jip = 0;
+        };
+
+        class ASX_fnc_completeSupportPurchase
         {
             allowedTargets = 2;
             jip = 0;
